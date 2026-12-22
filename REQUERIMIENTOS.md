@@ -64,10 +64,10 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 
 | Id | Requerimiento | Estado |
 |---|---|---|
-| RF-08 | Crear un pedido con una o varias líneas | ⬜ |
-| RF-09 | Descontar el stock al crear el pedido, en la misma transacción | ⬜ |
-| RF-10 | Listar pedidos con paginación y filtros por cliente, estado y fechas | ⬜ |
-| RF-11 | Consultar un pedido con sus líneas y totales | ⬜ |
+| RF-08 | Crear un pedido con una o varias líneas | ✅ |
+| RF-09 | Descontar el stock al crear el pedido, en la misma transacción | ✅ |
+| RF-10 | Listar pedidos con paginación y filtros por cliente, estado y fechas | ✅ |
+| RF-11 | Consultar un pedido con sus líneas y totales | ✅ |
 | RF-12 | Marcar un pedido como enviado, indicando el transportista | ⬜ |
 | RF-13 | Cancelar un pedido no enviado y devolver su stock | ⬜ |
 
@@ -131,8 +131,8 @@ Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
 | GET | `/categories`, `/suppliers` | Público | ✅ |
 | GET | `/customers` | `read:customers` | ✅ |
 | GET | `/shippers` | `read:orders` | ✅ |
-| POST | `/orders` | `create:orders` | ⬜ |
-| GET | `/orders`, `/orders/:id` | `read:orders` | ⬜ |
+| POST | `/orders` | `create:orders` | ✅ |
+| GET | `/orders`, `/orders/:id` | `read:orders` | ✅ |
 | POST | `/orders/:id/ship` | `update:orders` | ⬜ |
 | POST | `/orders/:id/cancel` | `update:orders` | ⬜ |
 | PUT | `/admin/users/:id/employee` | `manage:users` | ✅ |
@@ -157,7 +157,7 @@ Los scripts están en `db/migrations` y se aplican con `npm run db:migrate`.
 | Cambio | Motivo | Estado |
 |---|---|---|
 | Tabla `AppUsers` (`Auth0UserId` PK, `EmployeeID` FK único) | Saber qué empleado es cada usuario | ✅ |
-| Columna `Orders.CancelledAt datetime2 NULL` | Northwind no tiene forma de indicar una cancelación | ⬜ |
+| Columna `Orders.CancelledAt datetime2 NULL` | Northwind no tiene forma de indicar una cancelación | ✅ |
 | Usuario de base de datos propio para la aplicación | Dejar de usar `sa` | ⬜ |
 
 Las vistas y procedimientos de ventas originales no conocen `CancelledAt`: contarían también los pedidos cancelados si se usaran para informes.

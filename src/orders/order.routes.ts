@@ -1,0 +1,32 @@
+import { Router } from "express";
+import { requireAuth, requirePermission } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { createOrder, getOrder, listOrders } from "./order.controller.js";
+import { createOrderSchema, listOrdersQuerySchema, orderIdParamSchema } from "./order.schema.js";
+
+const router = Router();
+
+router.use(requireAuth);
+
+router.get(
+  "/",
+  requirePermission("read:orders"),
+  validate({ query: listOrdersQuerySchema }),
+  listOrders
+);
+
+router.get(
+  "/:id",
+  requirePermission("read:orders"),
+  validate({ params: orderIdParamSchema }),
+  getOrder
+);
+
+router.post(
+  "/",
+  requirePermission("create:orders"),
+  validate({ body: createOrderSchema }),
+  createOrder
+);
+
+export default router;

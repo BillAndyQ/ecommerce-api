@@ -1,4 +1,5 @@
 import { auth0Config } from "../config/auth0.js";
+import { ORDER_STATUSES } from "../orders/order.schema.js";
 import { PRODUCT_SORT_FIELDS } from "../products/product.schema.js";
 
 const { domain } = auth0Config;
@@ -22,6 +23,26 @@ const productProperties = {
 
 const productId = { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } };
 const product = { type: "object", properties: { data: ref("Product") } };
+
+const orderId = { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } };
+const order = { type: "object", properties: { data: ref("Order") } };
+const named = (id: string) => ({
+  type: "object",
+  nullable: true,
+  properties: { id: { type: id }, name: { type: "string" } },
+});
+const orderSummaryProperties = {
+  id: { type: "integer" },
+  status: { type: "string", enum: [...ORDER_STATUSES] },
+  orderDate: { type: "string", format: "date-time", nullable: true },
+  requiredDate: { type: "string", format: "date", nullable: true },
+  shippedDate: { type: "string", format: "date-time", nullable: true },
+  cancelledAt: { type: "string", format: "date-time", nullable: true },
+  customer: named("string"),
+  employee: named("integer"),
+  shipper: named("integer"),
+  total: { type: "number" },
+};
 
 const pageParameters = [
   { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
@@ -58,7 +79,7 @@ export const openApiDocument = {
       "Pulsa **Authorize** para iniciar sesión con Auth0. El catálogo es público; el resto depende del rol.",
   },
   servers: [{ url: "/api/v1" }],
-  tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }, { name: "Clientes" }],
+  tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }, { name: "Clientes" }, { name: "Pedidos" }],
   paths: {
     "/me": {
       get: {
@@ -233,6 +254,52 @@ export const openApiDocument = {
         },
       },
     },
+    "/orders": {
+      get: {
+        tags: ["Pedidos"],
+        summary: "Listar los pedidos que permite tu rol",
+        description: "sales ve los suyos; manager, los suyos y los de su equipo; admin, todos.",
+        security: secured,
+        parameters: [
+          ...pageParameters,
+          { name: "customerId", in: "query", schema: { type: "string", example: "ALFKI" } },
+          { name: "status", in: "query", schema: { type: "string", enum: [...ORDER_STATUSES] } },
+          { name: "from", in: "query", description: "Fecha del pedido, desde", schema: { type: "string", format: "date" } },
+          { name: "to", in: "query", description: "Fecha del pedido, hasta (incluida)", schema: { type: "string", format: "date" } },
+        ],
+        responses: {
+          200: response("Página de pedidos", page("OrderSummary")),
+          400: error("Parámetros inválidos"),
+          ...authErrors,
+        },
+      },
+      post: {
+        tags: ["Pedidos"],
+        summary: "Crear un pedido y descontar el stock",
+        description: "El precio lo pone la API. Si falta stock en una línea, no se guarda nada.",
+        security: secured,
+        requestBody: { required: true, ...json(ref("NewOrder")) },
+        responses: {
+          201: response("Pedido creado", order),
+          400: error("Datos inválidos, o el cliente, el empleado o un producto no existen"),
+          ...authErrors,
+          409: error("Sin stock suficiente o producto descatalogado"),
+        },
+      },
+    },
+    "/orders/{id}": {
+      get: {
+        tags: ["Pedidos"],
+        summary: "Consultar un pedido con sus líneas y totales",
+        security: secured,
+        parameters: [orderId],
+        responses: {
+          200: response("Pedido", order),
+          ...authErrors,
+          404: error("No existe, o tu rol no permite verlo"),
+        },
+      },
+    },
     "/products/{id}": {
       get: {
         tags: ["Productos"],
@@ -317,6 +384,61 @@ export const openApiDocument = {
           id: { type: "integer" },
           name: { type: "string" },
           description: { type: "string", nullable: true },
+        },
+      },
+      NewOrder: {
+        type: "object",
+        required: ["customerId", "lines"],
+        properties: {
+          customerId: { type: "string", example: "ALFKI" },
+          employeeId: { type: "integer", description: "Por defecto, tu propio empleado", example: 2 },
+          requiredDate: { type: "string", format: "date", example: "2030-12-31" },
+          freight: { type: "number", minimum: 0, default: 0 },
+          lines: {
+            type: "array",
+            minItems: 1,
+            items: {
+              type: "object",
+              required: ["productId", "quantity"],
+              properties: {
+                productId: { type: "integer", example: 1 },
+                quantity: { type: "integer", minimum: 1, example: 2 },
+                discount: { type: "number", minimum: 0, maximum: 1, default: 0, example: 0.1 },
+              },
+            },
+          },
+        },
+      },
+      OrderSummary: { type: "object", properties: orderSummaryProperties },
+      Order: {
+        type: "object",
+        properties: {
+          ...orderSummaryProperties,
+          shipTo: {
+            type: "object",
+            properties: Object.fromEntries(
+              ["name", "address", "city", "region", "postalCode", "country"].map((field) => [
+                field,
+                { type: "string", nullable: true },
+              ])
+            ),
+          },
+          lines: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                productId: { type: "integer" },
+                name: { type: "string" },
+                unitPrice: { type: "number" },
+                quantity: { type: "integer" },
+                discount: { type: "number" },
+                total: { type: "number" },
+              },
+            },
+          },
+          subtotal: { type: "number" },
+          freight: { type: "number" },
         },
       },
       Customer: {
