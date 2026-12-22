@@ -1,38 +1,88 @@
-Backend de una empresa de comercio
+# API de comercio Northwind
 
-### **Puesta en marcha**
+API REST para el equipo de ventas de una empresa: consultar el catálogo, registrar pedidos y controlar el stock. Node.js, TypeScript y Express sobre SQL Server, con Auth0 para el acceso y Redis para sesiones, caché y límites.
 
-Requisitos: Node.js 22.12 o posterior, Docker, Python 3 y el "ODBC Driver 18 for SQL Server".
+## Qué resuelve
 
-1. Copiar `.env.example` como `.env` y elegir dos contraseñas: `DB_PASSWORD` (usuario de la API) y `DB_ADMIN_PASSWORD` (administrador).
-2. Iniciar SQL Server y Redis: `docker compose up -d`
-3. Cargar los datos de Northwind (una sola vez): `pip install -r requirements.txt` y `python load_sql_db.py`. **Atención:** el script borra la base `Northwind` si ya existe y la crea de nuevo.
-4. Instalar dependencias y crear las tablas propias y el usuario de la API: `npm install` y `npm run db:migrate`
-5. Iniciar la API: `npm run dev`
+- **Pedidos sin vender de más.** El stock se descuenta en la misma transacción que crea el pedido, también con pedidos simultáneos.
+- **Cada uno ve lo suyo.** Un vendedor ve sus pedidos; un manager, también los de su equipo; un administrador, todos.
+- **Accesos que se retiran al instante.** Cerrar sesión o revocar a un usuario anula sus tokens aunque no hayan caducado.
+- **Catálogo rápido.** Búsqueda, filtros, orden y paginación en SQL, con caché que se actualiza al cambiar un producto o su stock.
 
-La API queda en `http://localhost:3000`; por ejemplo, `GET /api/v1/products`. La documentación y el inicio de sesión están en `http://localhost:3000/docs`. Para iniciar sesión hay que configurar Auth0: ver [AUTH0.md](AUTH0.md). El esquema de la base está en [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md). El alcance y el stack, en [REQUERIMIENTOS.md](REQUERIMIENTOS.md), y el avance, en [PLAN.md](PLAN.md).
+## Puesta en marcha
 
-### **Pruebas**
+Solo hace falta Docker.
 
-Antes de subir cambios, con Docker en marcha (`docker compose up -d`):
+1. Copia `.env.example` como `.env` y elige dos contraseñas: `DB_PASSWORD` (usuario de la API) y `DB_ADMIN_PASSWORD` (administrador de SQL Server).
+2. Arranca todo:
 
-    npm run check
+       docker compose up -d
 
-Comprueba los tipos y ejecuta todas las pruebas; si termina sin errores, todo funciona. También por separado: `npm run typecheck` y `npm test`.
+La primera vez tarda algo más: crea la base, carga los datos de Northwind y aplica las migraciones. Si la base ya existe, conserva sus datos.
 
-Las pruebas usan una base aparte, `Northwind_Test`, que se crea sola la primera vez, y no tocan los datos reales. No necesitan Auth0 ni conexión a internet: simulan sus tokens.
+3. Abre <http://localhost:3000/docs>, la documentación interactiva.
 
-### **Funcionalidades**
-
-- **Acceso:** iniciar y cerrar sesión con Auth0, permisos por rol y revocación de accesos.
-- **Catálogo:** consultar, crear, editar y borrar productos; buscar por nombre; filtrar por categoría, proveedor, precio, descatalogados y stock bajo; ordenar y paginar.
-- **Pedidos:** crear descontando el stock en una transacción, consultar según el rol, enviar y cancelar devolviendo el stock.
-- **Clientes y transportistas:** consulta y búsqueda.
-- **Caché:** el catálogo se guarda en Redis y se actualiza al cambiar un producto o su stock. La cabecera `X-Cache` indica `HIT` o `MISS`.
-- **Límite de peticiones:** compartido en Redis, por IP y por usuario. Si Redis no responde, la API devuelve 503, salvo `/api/v1/health`.
+El catálogo funciona sin más. Para iniciar sesión y usar los pedidos hay que configurar Auth0, que es gratis: ver [AUTH0.md](AUTH0.md).
 
 Ejemplo, bebidas de hasta 20, de más cara a más barata:
 
-    GET /api/v1/products?categoryId=1&maxPrice=20&sort=price&order=desc
+    curl "http://localhost:3000/api/v1/products?categoryId=1&maxPrice=20&sort=price&order=desc"
 
-Lo pendiente está en [PLAN.md](PLAN.md).
+## Arquitectura
+
+```mermaid
+flowchart LR
+    Cliente -->|inicia sesión| Auth0
+    Cliente -->|token JWT| API["API (Express)"]
+    API -->|claves públicas| Auth0
+    API -->|"sesiones revocadas, caché, límites"| Redis
+    API -->|usuario con permisos mínimos| SQL[("SQL Server")]
+    Setup[db-setup] -->|"datos y migraciones, al arrancar"| SQL
+```
+
+Cada petición pasa por: límite de peticiones → token y sesión → permiso → validación → controlador → servicio → repositorio. La capa de servicio solo existe donde hay reglas de negocio, en los pedidos.
+
+| Carpeta | Contenido |
+|---|---|
+| `src/orders`, `src/products`, `src/customers`, `src/catalog`, `src/users` | Un módulo por área |
+| `src/middlewares` | Autenticación, permisos, validación, límites y errores |
+| `src/cache`, `src/db` | Caché, conexiones, transacciones y preparación de la base |
+| `db/migrations` | Cambios de esquema, numerados |
+| `tests` | Pruebas de la API completa contra SQL Server y Redis reales |
+
+## Decisiones
+
+| Decisión | Por qué | Qué cuesta |
+|---|---|---|
+| Comprobar y restar stock en un solo `UPDATE ... WHERE UnitsInStock >= @quantity` | Entre comprobar y restar no puede colarse otro pedido | La regla vive en el SQL |
+| Descontar los productos siempre en el mismo orden | Dos pedidos no pueden quedarse esperándose el uno al otro | Ordenar las líneas |
+| SQL parametrizado, sin ORM | Control de las consultas y las transacciones | Más código en los repositorios |
+| Auth0 con RS256 | La API verifica tokens sin guardar contraseñas ni claves secretas | Depende de un servicio externo |
+| Permisos en el código, a partir del rol del token | Se revisan y prueban como el resto del código | Cambiarlos exige desplegar |
+| Caché con número de versión | Invalidar es subir un número; una lectura lenta no deja datos viejos | Las claves antiguas ocupan hasta 60 s |
+| Si Redis cae, la API responde 503 | Sin Redis no se sabe qué sesiones están revocadas ni se pueden limitar las peticiones | Menos disponibilidad; en producción, Redis replicado |
+| Pedido ajeno: 404, no 403 | No revela que el pedido existe | Menos detalle para depurar |
+| La API usa un usuario propio, no `sa` | Un fallo en la API no permite borrar pedidos ni cambiar tablas | Un permiso nuevo exige una migración |
+
+## Desarrollo y pruebas
+
+Requiere Node.js 22.12 o posterior.
+
+    npm install
+    npm run services     # solo SQL Server y Redis
+    npm run db:setup     # crea la base si falta y aplica migraciones
+    npm run dev          # API en http://localhost:3000
+
+Si arrancaste todo con Docker, para antes su API con `docker compose stop api`: usan el mismo puerto.
+
+Antes de subir cambios:
+
+    npm run check
+
+Comprueba los tipos y ejecuta todas las pruebas, incluidas las de concurrencia, permisos y caída de Redis. Usan una base aparte, `Northwind_Test`, y simulan los tokens de Auth0: no tocan los datos reales ni necesitan configurarlo. GitHub Actions hace lo mismo en cada cambio y además arranca el proyecto completo.
+
+## Más información
+
+- [REQUERIMIENTOS.md](REQUERIMIENTOS.md): alcance, reglas de negocio y endpoints
+- [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md): esquema de la base
+- [PLAN.md](PLAN.md): cómo se construyó, por fases

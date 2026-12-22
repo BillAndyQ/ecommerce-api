@@ -24,8 +24,8 @@ Es un proyecto de portafolio para un puesto backend. Cada tecnología debe resol
 | Sesiones y caché | Redis | Retirar accesos al instante y aliviar la base | ✅ |
 | Pruebas | Vitest y Supertest | Pruebas de reglas y de endpoints reales | ✅ |
 | Documentación | OpenAPI con Swagger UI | API explorable desde el navegador, con inicio de sesión | ✅ |
-| Entorno | Docker Compose | Todo se levanta con un comando | 🟡 Falta incluir la API |
-| Integración continua | GitHub Actions | Tipos y pruebas en cada cambio | ⬜ |
+| Entorno | Docker Compose | Todo se levanta con un comando | ✅ |
+| Integración continua | GitHub Actions | Tipos y pruebas en cada cambio | ✅ |
 
 **Arquitectura por capas:** ruta → validación → controlador → servicio → repositorio → SQL Server. La capa de servicio se añade con los pedidos, para sus reglas de negocio. Cada módulo vive en su carpeta (`src/products`, `src/users`, `src/orders`).
 
@@ -158,7 +158,7 @@ Los scripts están en `db/migrations` y se aplican con `npm run db:setup`.
 |---|---|---|
 | Tabla `AppUsers` (`Auth0UserId` PK, `EmployeeID` FK único) | Saber qué empleado es cada usuario | ✅ |
 | Columna `Orders.CancelledAt datetime2 NULL` | Northwind no tiene forma de indicar una cancelación | ✅ |
-| Usuario de base de datos propio para la aplicación | Dejar de usar `sa` | ⬜ |
+| Usuario de base de datos propio para la aplicación | Dejar de usar `sa` | ✅ |
 
 Las vistas y procedimientos de ventas originales no conocen `CancelledAt`: contarían también los pedidos cancelados si se usaran para informes.
 
