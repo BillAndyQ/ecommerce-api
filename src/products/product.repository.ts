@@ -1,6 +1,7 @@
 
 import sql from "mssql";
 import { getDbPool } from "../db/sqlserver.js";
+import type { ListProductsQuery } from "./product.schema.js";
 
 export interface Product {
   ProductID: number;
@@ -27,17 +28,74 @@ export interface CreateProductDTO {
   Discontinued?: boolean;
 }
 
+// ORDER BY no admite parámetros: la columna sale de esta lista, nunca de la petición
+const SORT_COLUMNS: Record<ListProductsQuery["sort"], string> = {
+  id: "ProductID",
+  name: "ProductName",
+  price: "UnitPrice",
+  stock: "UnitsInStock",
+};
+
 export class ProductsRepository {
 
-  async findAll(): Promise<Product[]> {
+  async findPage(query: ListProductsQuery): Promise<{ rows: Product[]; total: number }> {
     const pool = await getDbPool();
-    const result = await pool.request().query(`
-      SELECT *
-      FROM Products
-      ORDER BY ProductID
-    `);
+    const request = pool.request();
+    const conditions: string[] = [];
 
-    return result.recordset;
+    // Los valores van siempre como parámetros; aquí solo se elige qué condiciones usar
+    if (query.search) {
+      // CHARINDEX busca el texto literal: % y _ no actúan como comodines
+      request.input("search", sql.NVarChar(40), query.search);
+      conditions.push("CHARINDEX(@search, ProductName) > 0");
+    }
+    if (query.categoryId !== undefined) {
+      request.input("categoryId", sql.Int, query.categoryId);
+      conditions.push("CategoryID = @categoryId");
+    }
+    if (query.supplierId !== undefined) {
+      request.input("supplierId", sql.Int, query.supplierId);
+      conditions.push("SupplierID = @supplierId");
+    }
+    if (query.minPrice !== undefined) {
+      request.input("minPrice", sql.Money, query.minPrice);
+      conditions.push("UnitPrice >= @minPrice");
+    }
+    if (query.maxPrice !== undefined) {
+      request.input("maxPrice", sql.Money, query.maxPrice);
+      conditions.push("UnitPrice <= @maxPrice");
+    }
+    if (query.discontinued !== undefined) {
+      request.input("discontinued", sql.Bit, query.discontinued);
+      conditions.push("Discontinued = @discontinued");
+    }
+    if (query.lowStock) {
+      conditions.push("UnitsInStock <= ReorderLevel AND Discontinued = 0");
+    }
+
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    const direction = query.order === "desc" ? "DESC" : "ASC";
+    // ProductID desempata, para que ningún producto se repita entre páginas
+    const orderBy =
+      query.sort === "id"
+        ? `ProductID ${direction}`
+        : `${SORT_COLUMNS[query.sort]} ${direction}, ProductID`;
+
+    const result = await request
+      .input("offset", sql.Int, (query.page - 1) * query.limit)
+      .input("limit", sql.Int, query.limit)
+      .query(`
+        SELECT COUNT(*) AS Total FROM Products ${where};
+
+        SELECT *
+        FROM Products
+        ${where}
+        ORDER BY ${orderBy}
+        OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
+      `);
+
+    const [totals, rows] = result.recordsets as unknown as [{ Total: number }[], Product[]];
+    return { rows, total: totals[0]?.Total ?? 0 };
   }
 
   async findById(id: number): Promise<Product | null> {
@@ -133,16 +191,5 @@ export class ProductsRepository {
     `);
 
     return (result.rowsAffected[0] ?? 0) > 0;
-  }
-
-  async searchByName(name: string): Promise<Product[]>{
-    const pool = await getDbPool();
-    const result = await pool.request()
-    .input("nameProduct", sql.NVarChar(40), name)
-    .query(`
-      select * from Products p where p.ProductName = @nameProduct;
-    `);
-
-    return result.recordset;
   }
 }

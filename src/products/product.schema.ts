@@ -12,15 +12,33 @@ export const productIdParamSchema = z.object({
   id: z.coerce.number("ID de producto inválido").int().positive().max(MAX_INT),
 });
 
-export const productNameParamSchema = z.object({
-  name: z.string().trim().min(2).max(40),
-});
+export const PRODUCT_SORT_FIELDS = ["id", "name", "price", "stock"] as const;
 
-export const listProductsQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-  search: z.string().trim().optional(),
-});
+const booleanQuery = z.enum(["true", "false"]).transform((value) => value === "true");
+const idQuery = z.coerce.number().int().positive().max(MAX_INT).optional();
+const priceQuery = z.coerce.number().nonnegative().max(MAX_MONEY).optional();
+
+export const listProductsQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    search: z.string().trim().max(40).optional(),
+    categoryId: idQuery,
+    supplierId: idQuery,
+    minPrice: priceQuery,
+    maxPrice: priceQuery,
+    discontinued: booleanQuery.optional(),
+    lowStock: booleanQuery.default(false),
+    sort: z.enum(PRODUCT_SORT_FIELDS).default("id"),
+    order: z.enum(["asc", "desc"]).default("asc"),
+  })
+  .refine(
+    ({ minPrice, maxPrice }) =>
+      minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+    { path: ["minPrice"], message: "minPrice no puede ser mayor que maxPrice" }
+  );
+
+export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
 
 const productSchema = z.object({
   name: z.string().trim().min(2).max(40),

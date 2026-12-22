@@ -34,8 +34,8 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 |---|---|---|---|---|
 | 2.0 | Consultar, crear, editar y borrar productos | RF-03, RF-04, RF-05 | M | ✅ |
 | 2.1 | Prefijo único `/api/v1` y formato de error común | RNF-05 | S | ✅ |
-| 2.2 | Paginar y buscar en SQL, no en memoria | RF-01, RF-02 | M | ⬜ |
-| 2.3 | Filtrar y ordenar, sin abrir la puerta a inyección SQL en el `ORDER BY` | RF-06, RF-07 | M | ⬜ |
+| 2.2 | Paginar y buscar en SQL, no en memoria | RF-01, RF-02 | M | ✅ |
+| 2.3 | Filtrar y ordenar, sin abrir la puerta a inyección SQL en el `ORDER BY` | RF-06, RF-07 | M | ✅ |
 | 2.4 | Listas de categorías y proveedores, para usarlas en los filtros | RF-19 | S | ⬜ |
 
 **Se demuestra:** SQL dinámico seguro, paginación, diseño de una API REST.

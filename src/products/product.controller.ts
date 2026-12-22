@@ -6,9 +6,8 @@ import { toCreateDTO, toProductResponse, toUpdateDTO } from "./product.mapper.js
 import { ProductsRepository } from "./product.repository.js";
 import type {
   createProductSchema,
-  listProductsQuerySchema,
+  ListProductsQuery,
   productIdParamSchema,
-  productNameParamSchema,
   updateProductSchema,
 } from "./product.schema.js";
 
@@ -29,29 +28,15 @@ export const listProducts = async (
   res: Response,
   _next: NextFunction
 ) => {
-  const { page, limit, search } = req.query as unknown as z.infer<
-    typeof listProductsQuerySchema
-  >;
-
-  const products = await productsRepository.findAll();
-
-  const normalizedSearch = search?.toLowerCase() ?? "";
-
-  const filtered = normalizedSearch
-    ? products.filter((p) =>
-        p.ProductName.toLowerCase().includes(normalizedSearch)
-      )
-    : products;
-
-  const start = (page - 1) * limit;
-  const items = filtered.slice(start, start + limit);
+  const query = req.query as unknown as ListProductsQuery;
+  const { rows, total } = await productsRepository.findPage(query);
 
   res.json({
-    data: items.map(toProductResponse),
+    data: rows.map(toProductResponse),
     pagination: {
-      page,
-      limit,
-      total: filtered.length,
+      page: query.page,
+      limit: query.limit,
+      total,
     },
   });
 };
@@ -128,15 +113,4 @@ export const deleteProduct = async (
   }
 
   res.status(204).send();
-};
-
-export const searchProductByName = async (
-  req: Request,
-  res: Response,
-  _next: NextFunction
-) => {
-  const { name } = req.params as z.infer<typeof productNameParamSchema>;
-  const products = await productsRepository.searchByName(name);
-
-  res.json({ data: products.map(toProductResponse) });
 };

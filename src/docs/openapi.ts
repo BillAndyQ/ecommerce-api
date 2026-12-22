@@ -1,4 +1,5 @@
 import { auth0Config } from "../config/auth0.js";
+import { PRODUCT_SORT_FIELDS } from "../products/product.schema.js";
 
 const { domain } = auth0Config;
 
@@ -129,11 +130,19 @@ export const openApiDocument = {
     "/products": {
       get: {
         tags: ["Productos"],
-        summary: "Listar y buscar productos",
+        summary: "Listar, buscar, filtrar y ordenar productos",
         parameters: [
           { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
           { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
-          { name: "search", in: "query", schema: { type: "string" } },
+          { name: "search", in: "query", description: "Texto contenido en el nombre", schema: { type: "string", maxLength: 40 } },
+          { name: "categoryId", in: "query", schema: { type: "integer", minimum: 1 } },
+          { name: "supplierId", in: "query", schema: { type: "integer", minimum: 1 } },
+          { name: "minPrice", in: "query", schema: { type: "number", minimum: 0 } },
+          { name: "maxPrice", in: "query", schema: { type: "number", minimum: 0 } },
+          { name: "discontinued", in: "query", description: "Sin valor, devuelve todos", schema: { type: "boolean" } },
+          { name: "lowStock", in: "query", description: "Solo productos activos que hay que reponer", schema: { type: "boolean", default: false } },
+          { name: "sort", in: "query", schema: { type: "string", enum: [...PRODUCT_SORT_FIELDS], default: "id" } },
+          { name: "order", in: "query", schema: { type: "string", enum: ["asc", "desc"], default: "asc" } },
         ],
         responses: {
           200: response("Página de productos", {

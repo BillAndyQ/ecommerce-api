@@ -50,13 +50,13 @@ El "equipo" son los empleados que dependen de alguien, directa o indirectamente,
 
 | Id | Requerimiento | Estado |
 |---|---|---|
-| RF-01 | Listar productos con paginación | 🟡 Pagina en memoria; debe hacerse en SQL |
-| RF-02 | Buscar por nombre | 🟡 Filtra en memoria; debe hacerse en SQL |
+| RF-01 | Listar productos con paginación | ✅ |
+| RF-02 | Buscar por nombre | ✅ |
 | RF-03 | Consultar un producto por id | ✅ |
 | RF-04 | Crear y editar productos, también parcialmente | ✅ |
 | RF-05 | Borrar un producto; si tiene ventas, responder 409 | ✅ |
-| RF-06 | Filtrar por categoría, proveedor, rango de precio, descatalogado y stock bajo | ⬜ |
-| RF-07 | Ordenar por nombre, precio o stock | ⬜ |
+| RF-06 | Filtrar por categoría, proveedor, rango de precio, descatalogado y stock bajo | ✅ |
+| RF-07 | Ordenar por nombre, precio o stock | ✅ |
 
 Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 
