@@ -11,7 +11,7 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 | Fase | Módulo | Resultado al terminar | Depende de | Estado |
 |---|---|---|---|---|
 | 1 | Acceso | Iniciar y cerrar sesión, saber quién eres y retirar accesos | – | ✅ |
-| 2 | Catálogo | Productos con búsqueda, filtros y orden eficientes | 1 | 🟡 |
+| 2 | Catálogo | Productos con búsqueda, filtros y orden eficientes | 1 | ✅ |
 | 3 | Pedidos | Ciclo completo: crear, consultar, enviar y cancelar | 1 y 2 | ⬜ |
 | 4 | Rendimiento | Catálogo en caché y límite de peticiones compartido | 1, 2 y 3 | ⬜ |
 | 5 | Entrega | Cualquiera lo clona, lo levanta y lo revisa | Todas | ⬜ |
@@ -28,7 +28,7 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 
 **Se demuestra:** OAuth 2.0 con PKCE, validación y revocación de JWT, autorización por permisos, qué hacer cuando un servicio falla.
 
-## Fase 2: Catálogo (`src/products`)
+## Fase 2: Catálogo (`src/products`, `src/catalog`)
 
 | Corte | Contenido | Requerimientos | Tamaño | Estado |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 | 2.1 | Prefijo único `/api/v1` y formato de error común | RNF-05 | S | ✅ |
 | 2.2 | Paginar y buscar en SQL, no en memoria | RF-01, RF-02 | M | ✅ |
 | 2.3 | Filtrar y ordenar, sin abrir la puerta a inyección SQL en el `ORDER BY` | RF-06, RF-07 | M | ✅ |
-| 2.4 | Listas de categorías y proveedores, para usarlas en los filtros | RF-19 | S | ⬜ |
+| 2.4 | Listas de categorías y proveedores, para usarlas en los filtros | RF-19 | S | ✅ |
 
 **Se demuestra:** SQL dinámico seguro, paginación, diseño de una API REST.
 

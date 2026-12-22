@@ -117,3 +117,25 @@ it.each([
 ])("rechaza parámetros inválidos: %j", async (query) => {
   expect((await list(query)).status).toBe(400);
 });
+
+describe("listas para los filtros", () => {
+  it("las categorías cubren todos los productos", async () => {
+    const res = await request(app).get("/api/v1/categories");
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(8);
+    expect(res.body.data[0]).toEqual({
+      id: 1,
+      name: "Beverages",
+      description: "Soft drinks, coffees, teas, beers, and ales",
+    });
+    const known = new Set(ids(res.body.data));
+    expect(all.every((p) => known.has(p.categoryId))).toBe(true);
+  });
+
+  it("los proveedores no exponen datos de contacto", async () => {
+    const res = await request(app).get("/api/v1/suppliers");
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(29);
+    for (const supplier of res.body.data) expect(Object.keys(supplier)).toEqual(["id", "name"]);
+  });
+});

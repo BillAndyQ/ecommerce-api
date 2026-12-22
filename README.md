@@ -22,25 +22,13 @@ Comprueba los tipos y ejecuta todas las pruebas; si termina sin errores, todo fu
 
 Las pruebas usan una base aparte, `Northwind_Test`, que se crea sola la primera vez, y no tocan los datos reales. No necesitan Auth0 ni conexión a internet: simulan sus tokens.
 
-### **Funcionalidades lógicas implementadas en Productos**
+### **Funcionalidades**
 
-1. **Listar productos:** obtener todos los productos registrados.
-2. **Consultar producto:** buscar un producto por su identificador (`ProductID`).
-3. **Registrar producto:** insertar un nuevo producto.
-4. **Actualizar producto:** modificar los datos de un producto existente.
-5. **Eliminar producto:** eliminar un producto por su identificador.
-6. **Actualizar parcialmente:** permitir modificar solo los campos enviados sin modificar los demás.
-7. **Verificar existencia:** comprobar si un producto existe antes de devolverlo o actualizarlo.
-8. **Verificar eliminación:** determinar si se eliminó algún registro.
+- **Acceso:** iniciar y cerrar sesión con Auth0, permisos por rol y revocación de accesos.
+- **Catálogo:** consultar, crear, editar y borrar productos; buscar por nombre; filtrar por categoría, proveedor, precio, descatalogados y stock bajo; ordenar y paginar.
 
-### **Funcionalidades pendientes**
+Ejemplo, bebidas de hasta 20, de más cara a más barata:
 
-- Buscar productos por nombre.
-- Filtrar productos por categoría.
-- Filtrar productos por proveedor.
-- Filtrar productos por rango de precios.
-- Consultar productos discontinuados.
-- Consultar productos con bajo stock.
-- Consultar productos por disponibilidad.
-- Ordenar productos por precio, nombre o stock.
-- Paginar resultados.
+    GET /api/v1/products?categoryId=1&maxPrice=20&sort=price&order=desc
+
+Lo pendiente está en [PLAN.md](PLAN.md).

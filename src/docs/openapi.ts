@@ -174,6 +174,30 @@ export const openApiDocument = {
         },
       },
     },
+    "/categories": {
+      get: {
+        tags: ["Productos"],
+        summary: "Listar categorías",
+        responses: {
+          200: response("Categorías", {
+            type: "object",
+            properties: { data: { type: "array", items: ref("Category") } },
+          }),
+        },
+      },
+    },
+    "/suppliers": {
+      get: {
+        tags: ["Productos"],
+        summary: "Listar proveedores",
+        responses: {
+          200: response("Proveedores", {
+            type: "object",
+            properties: { data: { type: "array", items: ref("Supplier") } },
+          }),
+        },
+      },
+    },
     "/products/{id}": {
       get: {
         tags: ["Productos"],
@@ -251,6 +275,18 @@ export const openApiDocument = {
           permissions: { type: "array", items: { type: "string" } },
           employee: ref("Employee"),
         },
+      },
+      Category: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+          description: { type: "string", nullable: true },
+        },
+      },
+      Supplier: {
+        type: "object",
+        properties: { id: { type: "integer" }, name: { type: "string" } },
       },
       Product: { type: "object", properties: { id: { type: "integer" }, ...productProperties } },
       CreateProduct: { type: "object", required: ["name", "price"], properties: productProperties },
