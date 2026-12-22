@@ -7,7 +7,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const start = async () => {
   await getDbPool(); // Falla rápido al arrancar si la BD no responde
-  // Sin esperar: si Redis no está, el catálogo funciona y las rutas privadas dan 503
+  // Sin esperar: mientras Redis no esté, la API responde 503 (salvo /health) y se recupera sola
   connectRedis().catch(() => {});
 
   const server = app.listen(PORT, () => {

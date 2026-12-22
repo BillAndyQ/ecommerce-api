@@ -1,12 +1,14 @@
 import "./helpers/environment.js";
 import { startServices, stopServices } from "./helpers/services.js";
 import { as, createProduct, orderBody, resetOrders } from "./helpers/orders.js";
+import express from "express";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../src/app.js";
 import { connectRedis, disconnectRedis, withRedis } from "../src/db/redis.js";
 import { getDbPool } from "../src/db/sqlserver.js";
 import { ProductsRepository } from "../src/products/product.repository.js";
+import productsRouter from "../src/products/product.routes.js";
 
 const get = (path: string) => request(app).get(`/api/v1${path}`);
 
@@ -119,8 +121,10 @@ it("vende según el stock real, no según la caché", async () => {
 });
 
 it("si Redis falla, la caché se ignora y el catálogo sale de SQL Server", async () => {
+  // Sin el límite de peticiones, que respondería antes con un 503
+  const onlyProducts = express().use("/products", productsRouter);
   disconnectRedis();
-  const res = await get("/products?limit=1");
+  const res = await request(onlyProducts).get("/products?limit=1");
   await connectRedis();
   expect(res.status).toBe(200);
   expect(res.headers["x-cache"]).toBe("MISS");

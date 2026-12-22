@@ -116,7 +116,19 @@ describe("si Redis no está disponible", () => {
     expect(res.body.error).toBeTypeOf("string");
   });
 
-  it("el catálogo sigue funcionando", async () => {
+  it("el catálogo también se bloquea, para no quedarse sin límite de peticiones", async () => {
+    const res = await request(app).get("/api/v1/products?limit=1");
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "Servicio no disponible, inténtalo más tarde" });
+  });
+
+  it("/health responde, para distinguir una API caída de un Redis caído", async () => {
+    expect((await request(app).get("/api/v1/health")).status).toBe(200);
+  });
+
+  it("al volver Redis, la API se recupera sin reiniciarse", async () => {
+    expect((await request(app).get("/api/v1/products?limit=1")).status).toBe(503);
+    await connectRedis();
     expect((await request(app).get("/api/v1/products?limit=1")).status).toBe(200);
   });
 });

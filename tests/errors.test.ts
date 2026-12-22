@@ -1,7 +1,11 @@
 import { createToken } from "./helpers/environment.js";
+import { startServices, stopServices } from "./helpers/services.js";
 import request from "supertest";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import app from "../src/app.js";
+
+beforeAll(startServices);
+afterAll(stopServices);
 
 it("una ruta que no existe responde 404", async () => {
   const res = await request(app).get("/api/v1/nada");

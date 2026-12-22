@@ -30,8 +30,8 @@ export const disconnectRedis = (): void => {
   if (client.isOpen) client.destroy();
 };
 
-// Ejecuta una operación en Redis; si falla o tarda demasiado, responde 503
-export const withRedis = async <T>(run: (redis: RedisClient) => Promise<T>): Promise<T> => {
+// Ejecuta una operación en Redis, que falla si tarda demasiado
+export const withTimeout = async <T>(run: (redis: RedisClient) => Promise<T>): Promise<T> => {
   let timer: NodeJS.Timeout | undefined;
   try {
     return await Promise.race([
@@ -40,9 +40,16 @@ export const withRedis = async <T>(run: (redis: RedisClient) => Promise<T>): Pro
         timer = setTimeout(() => reject(new Error("Redis no responde")), COMMAND_TIMEOUT_MS);
       }),
     ]);
-  } catch {
-    throw new AppError("Servicio no disponible, inténtalo más tarde", 503);
   } finally {
     clearTimeout(timer);
+  }
+};
+
+// Igual, pero cualquier fallo se convierte en un 503
+export const withRedis = async <T>(run: (redis: RedisClient) => Promise<T>): Promise<T> => {
+  try {
+    return await withTimeout(run);
+  } catch {
+    throw new AppError("Servicio no disponible, inténtalo más tarde", 503);
   }
 };

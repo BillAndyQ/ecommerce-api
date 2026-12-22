@@ -67,8 +67,10 @@ const secured = [{ auth0: [] }, { token: [] }];
 const authErrors = {
   401: error("Sin sesión válida"),
   403: error("Sin permiso para esta acción"),
-  503: error("No se puede comprobar la sesión: Redis o Auth0 no responden"),
+  429: error("Demasiadas peticiones; Retry-After indica cuándo reintentar"),
+  503: error("Redis o Auth0 no responden"),
 };
+const publicErrors = { 429: authErrors[429], 503: authErrors[503] };
 
 export const openApiDocument = {
   openapi: "3.0.3",
@@ -76,7 +78,7 @@ export const openApiDocument = {
     title: "API de comercio Northwind",
     version: "1.0.0",
     description:
-      "Pulsa **Authorize** para iniciar sesión con Auth0. El catálogo es público; el resto depende del rol.",
+      "Pulsa **Authorize** para iniciar sesión con Auth0. El catálogo es público; el resto depende del rol. Límites cada 15 minutos: 300 peticiones por IP, 100 por usuario y 20 pedidos nuevos por usuario.",
   },
   servers: [{ url: "/api/v1" }],
   tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }, { name: "Clientes" }, { name: "Pedidos" }],
@@ -92,7 +94,7 @@ export const openApiDocument = {
             properties: { user: ref("CurrentUser") },
           }),
           401: authErrors[401],
-          503: authErrors[503],
+          ...publicErrors,
         },
       },
     },
@@ -114,7 +116,7 @@ export const openApiDocument = {
             },
           }),
           401: authErrors[401],
-          503: authErrors[503],
+          ...publicErrors,
         },
       },
     },
@@ -184,6 +186,7 @@ export const openApiDocument = {
           { name: "order", in: "query", schema: { type: "string", enum: ["asc", "desc"], default: "asc" } },
         ],
         responses: {
+          ...publicErrors,
           200: response("Página de productos", page("Product")),
           400: error("Parámetros inválidos"),
         },
@@ -205,6 +208,7 @@ export const openApiDocument = {
         tags: ["Productos"],
         summary: "Listar categorías",
         responses: {
+          ...publicErrors,
           200: response("Categorías", {
             type: "object",
             properties: { data: { type: "array", items: ref("Category") } },
@@ -217,6 +221,7 @@ export const openApiDocument = {
         tags: ["Productos"],
         summary: "Listar proveedores",
         responses: {
+          ...publicErrors,
           200: response("Proveedores", {
             type: "object",
             properties: { data: { type: "array", items: ref("Supplier") } },
@@ -342,7 +347,7 @@ export const openApiDocument = {
         tags: ["Productos"],
         summary: "Consultar un producto",
         parameters: [productId],
-        responses: { 200: response("Producto", product), 404: error("No existe") },
+        responses: { ...publicErrors, 200: response("Producto", product), 404: error("No existe") },
       },
       patch: {
         tags: ["Productos"],

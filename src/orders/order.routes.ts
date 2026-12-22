@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth, requirePermission } from "../middlewares/auth.middleware.js";
+import { createOrderRateLimiter } from "../middlewares/rateLimit.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { cancelOrder, createOrder, getOrder, listOrders, shipOrder } from "./order.controller.js";
 import {
@@ -30,6 +31,7 @@ router.get(
 router.post(
   "/",
   requirePermission("create:orders"),
+  createOrderRateLimiter,
   validate({ body: createOrderSchema }),
   createOrder
 );

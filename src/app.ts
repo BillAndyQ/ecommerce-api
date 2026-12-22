@@ -5,9 +5,7 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./middlewares/error.middleware.js";
-import {
-  globalRateLimiter,
-} from "./middlewares/rateLimit.middleware.js";
+import { ipRateLimiter } from "./middlewares/rateLimit.middleware.js";
 import {
   corsMiddleware,
   helmetMiddleware,
@@ -33,7 +31,12 @@ app.use(corsMiddleware);
 if (process.env.NODE_ENV !== "test") {
   app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 }
-app.use(globalRateLimiter);
+
+// Antes del límite: debe responder aunque Redis esté caído
+app.get("/api/v1/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+app.use(ipRateLimiter);
 
 // 2. Parsers con límite de tamaño
 app.use(express.json({ limit: "1mb" }));
@@ -42,9 +45,6 @@ app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 // 3. Rutas
 const api = express.Router();
 
-api.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
 api.use("/products", productsRouter);
 api.use(catalogRouter);
 api.use("/customers", customersRouter);

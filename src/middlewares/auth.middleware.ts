@@ -8,6 +8,7 @@ import {
 } from "express";
 import { auth0Config } from "../config/auth0.js";
 import { AppError } from "./error.middleware.js";
+import { userRateLimiter } from "./rateLimit.middleware.js";
 import { RevocationRepository, type SessionToken } from "../users/revocation.repository.js";
 
 export type Permission =
@@ -122,10 +123,10 @@ const auth0NotConfigured: RequestHandler = (_req, res) => {
 
 const { domain, audience } = auth0Config;
 
-// Exige un token de Auth0 válido y no revocado
+// Exige un token de Auth0 válido y no revocado, y limita las peticiones de cada usuario
 export const requireAuth: RequestHandler =
   domain && audience
-    ? Router().use(createAuth0Api({ domain, audience }), authenticate)
+    ? Router().use(createAuth0Api({ domain, audience }), authenticate, userRateLimiter)
     : auth0NotConfigured;
 
 export const requirePermission = (permission: Permission) => {

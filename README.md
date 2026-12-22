@@ -29,6 +29,7 @@ Las pruebas usan una base aparte, `Northwind_Test`, que se crea sola la primera 
 - **Pedidos:** crear descontando el stock en una transacción, consultar según el rol, enviar y cancelar devolviendo el stock.
 - **Clientes y transportistas:** consulta y búsqueda.
 - **Caché:** el catálogo se guarda en Redis y se actualiza al cambiar un producto o su stock. La cabecera `X-Cache` indica `HIT` o `MISS`.
+- **Límite de peticiones:** compartido en Redis, por IP y por usuario. Si Redis no responde, la API devuelve 503, salvo `/api/v1/health`.
 
 Ejemplo, bebidas de hasta 20, de más cara a más barata:
 

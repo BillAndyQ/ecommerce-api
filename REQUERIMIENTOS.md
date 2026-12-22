@@ -109,7 +109,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RNF-04 | Los cambios de esquema se guardan como scripts SQL numerados | ✅ |
 | RNF-05 | Todos los errores usan el mismo formato JSON (`error` y, si procede, `details`) y no exponen detalles internos | ✅ |
 | RNF-06 | Pruebas automáticas de cada regla de la sección 5, sobre una base separada | ⬜ |
-| RNF-07 | Si Redis no responde, las rutas privadas se rechazan (503) y el catálogo sigue funcionando | ✅ |
+| RNF-07 | Catálogo en caché y límite de peticiones compartido entre copias: 300 por IP, 100 por usuario y 20 pedidos nuevos por usuario cada 15 minutos. Si Redis no responde, la API se bloquea (503), salvo `/health` | ✅ |
 | RNF-08 | API, SQL Server y Redis se levantan con `docker compose up` | ⬜ |
 | RNF-09 | La API está documentada con OpenAPI | ✅ |
 
@@ -172,5 +172,5 @@ El orden de trabajo, por fases y módulos, está en [PLAN.md](PLAN.md).
 |---|---|
 | ¿Se pueden cancelar pedidos? | **Confirmado.** Sí, si no se han enviado, con la columna `CancelledAt` |
 | ¿Cuándo se descuenta el stock? | **Confirmado.** Al crear el pedido, no al enviarlo: evita vender lo que no hay |
-| ¿Qué pasa con el límite de peticiones si Redis no responde? | **Confirmado.** Se bloquea: la API responde 503 en lugar de dejar pasar peticiones sin límite (corte 4.2) |
+| ¿Qué pasa con el límite de peticiones si Redis no responde? | **Confirmado.** Se bloquea: la API responde 503 en lugar de dejar pasar peticiones sin límite |
 | ¿Qué hacemos con `/admin/metrics`? | **Por confirmar.** Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |
