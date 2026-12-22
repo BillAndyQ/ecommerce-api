@@ -172,4 +172,5 @@ El orden de trabajo, por fases y módulos, está en [PLAN.md](PLAN.md).
 |---|---|
 | ¿Se pueden cancelar pedidos? | **Confirmado.** Sí, si no se han enviado, con la columna `CancelledAt` |
 | ¿Cuándo se descuenta el stock? | **Confirmado.** Al crear el pedido, no al enviarlo: evita vender lo que no hay |
+| ¿Qué pasa con el límite de peticiones si Redis no responde? | **Confirmado.** Se bloquea: la API responde 503 en lugar de dejar pasar peticiones sin límite (corte 4.2) |
 | ¿Qué hacemos con `/admin/metrics`? | **Por confirmar.** Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |
