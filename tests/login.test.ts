@@ -4,6 +4,8 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import app from "../src/app.js";
 
+const ORDERS = ["read:customers", "read:orders", "create:orders", "update:orders"];
+
 const me = (token?: string) => {
   const req = request(app).get("/api/v1/me");
   return token ? req.set("Authorization", `Bearer ${token}`) : req;
@@ -41,9 +43,9 @@ describe("sesión", () => {
   });
 
   it.each([
-    ["admin", ["create:products", "update:products", "delete:products", "read:metrics", "manage:users"]],
-    ["manager", ["create:products", "update:products"]],
-    ["sales", []],
+    ["admin", ["create:products", "update:products", "delete:products", "read:metrics", "manage:users", ...ORDERS]],
+    ["manager", ["create:products", "update:products", ...ORDERS]],
+    ["sales", ORDERS],
   ])("traduce el rol %s a sus permisos", async (role, permissions) => {
     const res = await me(createToken({ role }));
     expect(res.status).toBe(200);

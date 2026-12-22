@@ -75,8 +75,8 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 
 | Id | Requerimiento | Estado |
 |---|---|---|
-| RF-18 | Consultar y buscar clientes, con sesión iniciada | ⬜ |
-| RF-19 | Listar categorías, proveedores y transportistas | 🟡 Faltan los transportistas |
+| RF-18 | Consultar y buscar clientes, con un rol asignado | ✅ |
+| RF-19 | Listar categorías, proveedores y transportistas | ✅ |
 
 ### Usuarios y accesos
 
@@ -129,7 +129,8 @@ Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
 | POST | `/logout` | Con sesión | ✅ |
 | GET | `/admin/metrics` | `read:metrics` | 🟡 Devuelve datos vacíos |
 | GET | `/categories`, `/suppliers` | Público | ✅ |
-| GET | `/customers`, `/shippers` | Con sesión | ⬜ |
+| GET | `/customers` | `read:customers` | ✅ |
+| GET | `/shippers` | `read:orders` | ✅ |
 | POST | `/orders` | `create:orders` | ⬜ |
 | GET | `/orders`, `/orders/:id` | `read:orders` | ⬜ |
 | POST | `/orders/:id/ship` | `update:orders` | ⬜ |

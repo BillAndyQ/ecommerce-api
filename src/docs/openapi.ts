@@ -23,6 +23,25 @@ const productProperties = {
 const productId = { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } };
 const product = { type: "object", properties: { data: ref("Product") } };
 
+const pageParameters = [
+  { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
+  { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
+];
+const page = (schema: string) => ({
+  type: "object",
+  properties: {
+    data: { type: "array", items: ref(schema) },
+    pagination: {
+      type: "object",
+      properties: {
+        page: { type: "integer" },
+        limit: { type: "integer" },
+        total: { type: "integer" },
+      },
+    },
+  },
+});
+
 const secured = [{ auth0: [] }, { token: [] }];
 const authErrors = {
   401: error("Sin sesión válida"),
@@ -39,7 +58,7 @@ export const openApiDocument = {
       "Pulsa **Authorize** para iniciar sesión con Auth0. El catálogo es público; el resto depende del rol.",
   },
   servers: [{ url: "/api/v1" }],
-  tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }],
+  tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }, { name: "Clientes" }],
   paths: {
     "/me": {
       get: {
@@ -132,8 +151,7 @@ export const openApiDocument = {
         tags: ["Productos"],
         summary: "Listar, buscar, filtrar y ordenar productos",
         parameters: [
-          { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
+          ...pageParameters,
           { name: "search", in: "query", description: "Texto contenido en el nombre", schema: { type: "string", maxLength: 40 } },
           { name: "categoryId", in: "query", schema: { type: "integer", minimum: 1 } },
           { name: "supplierId", in: "query", schema: { type: "integer", minimum: 1 } },
@@ -145,20 +163,7 @@ export const openApiDocument = {
           { name: "order", in: "query", schema: { type: "string", enum: ["asc", "desc"], default: "asc" } },
         ],
         responses: {
-          200: response("Página de productos", {
-            type: "object",
-            properties: {
-              data: { type: "array", items: ref("Product") },
-              pagination: {
-                type: "object",
-                properties: {
-                  page: { type: "integer" },
-                  limit: { type: "integer" },
-                  total: { type: "integer" },
-                },
-              },
-            },
-          }),
+          200: response("Página de productos", page("Product")),
           400: error("Parámetros inválidos"),
         },
       },
@@ -195,6 +200,36 @@ export const openApiDocument = {
             type: "object",
             properties: { data: { type: "array", items: ref("Supplier") } },
           }),
+        },
+      },
+    },
+    "/customers": {
+      get: {
+        tags: ["Clientes"],
+        summary: "Listar y buscar clientes",
+        security: secured,
+        parameters: [
+          ...pageParameters,
+          { name: "search", in: "query", description: "Parte del nombre, o el código exacto", schema: { type: "string", maxLength: 40 } },
+        ],
+        responses: {
+          200: response("Página de clientes", page("Customer")),
+          400: error("Parámetros inválidos"),
+          ...authErrors,
+        },
+      },
+    },
+    "/shippers": {
+      get: {
+        tags: ["Clientes"],
+        summary: "Listar transportistas",
+        security: secured,
+        responses: {
+          200: response("Transportistas", {
+            type: "object",
+            properties: { data: { type: "array", items: ref("Supplier") } },
+          }),
+          ...authErrors,
         },
       },
     },
@@ -282,6 +317,17 @@ export const openApiDocument = {
           id: { type: "integer" },
           name: { type: "string" },
           description: { type: "string", nullable: true },
+        },
+      },
+      Customer: {
+        type: "object",
+        properties: {
+          id: { type: "string", example: "ALFKI" },
+          name: { type: "string" },
+          contact: { type: "string", nullable: true },
+          phone: { type: "string", nullable: true },
+          city: { type: "string", nullable: true },
+          country: { type: "string", nullable: true },
         },
       },
       Supplier: {

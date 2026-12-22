@@ -12,7 +12,7 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 |---|---|---|---|---|
 | 1 | Acceso | Iniciar y cerrar sesión, saber quién eres y retirar accesos | – | ✅ |
 | 2 | Catálogo | Productos con búsqueda, filtros y orden eficientes | 1 | ✅ |
-| 3 | Pedidos | Ciclo completo: crear, consultar, enviar y cancelar | 1 y 2 | ⬜ |
+| 3 | Pedidos | Ciclo completo: crear, consultar, enviar y cancelar | 1 y 2 | 🟡 |
 | 4 | Rendimiento | Catálogo en caché y límite de peticiones compartido | 1, 2 y 3 | ⬜ |
 | 5 | Entrega | Cualquiera lo clona, lo levanta y lo revisa | Todas | ⬜ |
 
@@ -44,7 +44,7 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 
 | Corte | Contenido | Requerimientos | Tamaño | Estado |
 |---|---|---|---|---|
-| 3.1 | Consultar clientes y transportistas | RF-18, RF-19 | S | ⬜ |
+| 3.1 | Consultar clientes y transportistas | RF-18, RF-19 | S | ✅ |
 | 3.2 | Crear un pedido descontando stock, en una transacción | RF-08, RF-09 | L | ⬜ |
 | 3.3 | Consultar un pedido y listar los que permite cada rol | RF-10, RF-11 | M | ⬜ |
 | 3.4 | Marcar un pedido como enviado | RF-12 | S | ⬜ |

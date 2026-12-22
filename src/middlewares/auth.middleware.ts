@@ -15,12 +15,24 @@ export type Permission =
   | "update:products"
   | "delete:products"
   | "read:metrics"
-  | "manage:users";
+  | "manage:users"
+  | "read:customers"
+  | "read:orders"
+  | "create:orders"
+  | "update:orders";
 
 export type Role = "admin" | "manager" | "sales";
 
 // El rol se guarda en app_metadata de Auth0 y una Action lo copia al token (ver AUTH0.md)
 const ROLE_CLAIM = "https://northwind-api/role";
+
+// Todos los roles trabajan con pedidos; cuáles ve cada uno se decide en src/users/scope.service.ts
+const ORDER_PERMISSIONS = [
+  "read:customers",
+  "read:orders",
+  "create:orders",
+  "update:orders",
+] as const satisfies readonly Permission[];
 
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: [
@@ -29,9 +41,10 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "delete:products",
     "read:metrics",
     "manage:users",
+    ...ORDER_PERMISSIONS,
   ],
-  manager: ["create:products", "update:products"],
-  sales: [],
+  manager: ["create:products", "update:products", ...ORDER_PERMISSIONS],
+  sales: [...ORDER_PERMISSIONS],
 };
 
 const isRole = (value: unknown): value is Role =>

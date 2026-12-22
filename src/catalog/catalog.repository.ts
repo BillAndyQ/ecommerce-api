@@ -11,7 +11,12 @@ export interface Supplier {
   CompanyName: string;
 }
 
-// Listas cortas (8 categorías y 29 proveedores): no necesitan paginación
+export interface Shipper {
+  ShipperID: number;
+  CompanyName: string;
+}
+
+// Listas cortas (la mayor, 29 proveedores): no necesitan paginación
 export class CatalogRepository {
   async findCategories(): Promise<Category[]> {
     const pool = await getDbPool();
@@ -29,6 +34,16 @@ export class CatalogRepository {
     const result = await pool.request().query<Supplier>(`
       SELECT SupplierID, CompanyName
       FROM Suppliers
+      ORDER BY CompanyName
+    `);
+    return result.recordset;
+  }
+
+  async findShippers(): Promise<Shipper[]> {
+    const pool = await getDbPool();
+    const result = await pool.request().query<Shipper>(`
+      SELECT ShipperID, CompanyName
+      FROM Shippers
       ORDER BY CompanyName
     `);
     return result.recordset;

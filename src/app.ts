@@ -14,6 +14,7 @@ import {
 } from "./middlewares/security.middleware.js";
 
 import catalogRouter from "./catalog/catalog.routes.js";
+import customersRouter from "./customers/customer.routes.js";
 import docsRouter from "./docs/docs.routes.js";
 import productsRouter from "./products/product.routes.js";
 import usersRouter from "./users/user.routes.js";
@@ -45,6 +46,7 @@ api.get("/health", (_req, res) => {
 });
 api.use("/products", productsRouter);
 api.use(catalogRouter);
+api.use("/customers", customersRouter);
 api.use(usersRouter);
 api.get("/admin/metrics", requireAuth, requirePermission("read:metrics"), (_req, res) => {
   res.json({ metrics: {} });
