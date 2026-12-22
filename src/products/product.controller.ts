@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import sql from "mssql";
 import { z } from "zod";
+import { invalidateCatalog, sendCached } from "../cache/catalog.cache.js";
 import { AppError } from "../middlewares/error.middleware.js";
 import { toCreateDTO, toProductResponse, toUpdateDTO } from "./product.mapper.js";
 import { ProductsRepository } from "./product.repository.js";
@@ -29,15 +30,18 @@ export const listProducts = async (
   _next: NextFunction
 ) => {
   const query = req.query as unknown as ListProductsQuery;
-  const { rows, total } = await productsRepository.findPage(query);
 
-  res.json({
-    data: rows.map(toProductResponse),
-    pagination: {
-      page: query.page,
-      limit: query.limit,
-      total,
-    },
+  // La consulta ya validada: incluye los valores por defecto y siempre en el mismo orden
+  await sendCached(res, `products:${JSON.stringify(query)}`, async () => {
+    const { rows, total } = await productsRepository.findPage(query);
+    return {
+      data: rows.map(toProductResponse),
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+      },
+    };
   });
 };
 
@@ -46,13 +50,13 @@ export const getProductById = async (
   res: Response,
   _next: NextFunction
 ) => {
-  const product = await productsRepository.findById(getId(req));
+  const id = getId(req);
 
-  if (!product) {
-    throw new AppError("Producto no encontrado", 404);
-  }
-
-  res.json({ data: toProductResponse(product) });
+  await sendCached(res, `product:${id}`, async () => {
+    const product = await productsRepository.findById(id);
+    if (!product) throw new AppError("Producto no encontrado", 404);
+    return { data: toProductResponse(product) };
+  });
 };
 
 export const createProduct = async (
@@ -64,6 +68,7 @@ export const createProduct = async (
 
   try {
     const product = await productsRepository.create(toCreateDTO(input));
+    await invalidateCatalog();
     res.status(201).json({ data: toProductResponse(product) });
   } catch (err) {
     throw isConstraintError(err) ? invalidReference() : err;
@@ -88,6 +93,7 @@ export const updateProduct = async (
     throw new AppError("Producto no encontrado", 404);
   }
 
+  await invalidateCatalog();
   res.json({ data: toProductResponse(product) });
 };
 
@@ -112,5 +118,6 @@ export const deleteProduct = async (
     throw new AppError("Producto no encontrado", 404);
   }
 
+  await invalidateCatalog();
   res.status(204).send();
 };

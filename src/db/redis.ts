@@ -41,7 +41,7 @@ export const withRedis = async <T>(run: (redis: RedisClient) => Promise<T>): Pro
       }),
     ]);
   } catch {
-    throw new AppError("Servicio de sesiones no disponible, inténtalo más tarde", 503);
+    throw new AppError("Servicio no disponible, inténtalo más tarde", 503);
   } finally {
     clearTimeout(timer);
   }

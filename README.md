@@ -28,6 +28,7 @@ Las pruebas usan una base aparte, `Northwind_Test`, que se crea sola la primera 
 - **Catálogo:** consultar, crear, editar y borrar productos; buscar por nombre; filtrar por categoría, proveedor, precio, descatalogados y stock bajo; ordenar y paginar.
 - **Pedidos:** crear descontando el stock en una transacción, consultar según el rol, enviar y cancelar devolviendo el stock.
 - **Clientes y transportistas:** consulta y búsqueda.
+- **Caché:** el catálogo se guarda en Redis y se actualiza al cambiar un producto o su stock. La cabecera `X-Cache` indica `HIT` o `MISS`.
 
 Ejemplo, bebidas de hasta 20, de más cara a más barata:
 

@@ -21,7 +21,7 @@ Es un proyecto de portafolio para un puesto backend. Cada tecnología debe resol
 | Validación | Zod 4 | Valida la entrada y genera los tipos | ✅ |
 | Autenticación | Auth0 (JWT RS256) | No se gestionan contraseñas | ✅ |
 | Seguridad HTTP | Helmet, CORS, `express-rate-limit` | Protección básica | ✅ |
-| Sesiones y caché | Redis | Retirar accesos al instante y aliviar la base | 🟡 Falta la caché |
+| Sesiones y caché | Redis | Retirar accesos al instante y aliviar la base | ✅ |
 | Pruebas | Vitest y Supertest | Pruebas de reglas y de endpoints reales | ✅ |
 | Documentación | OpenAPI con Swagger UI | API explorable desde el navegador, con inicio de sesión | ✅ |
 | Entorno | Docker Compose | Todo se levanta con un comando | 🟡 Falta incluir la API |

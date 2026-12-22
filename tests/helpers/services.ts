@@ -8,12 +8,13 @@ export const startServices = async () => {
     throw new Error("Las pruebas no están usando la base de pruebas");
   }
   await connectRedis();
+  await withRedis((redis) => redis.flushDb()); // Base 15, solo para pruebas
 };
 
 // Deja vacías las tablas y claves propias; los datos de Northwind no se tocan
 export const resetUsers = async () => {
   await (await getDbPool()).request().query("DELETE FROM AppUsers");
-  await withRedis((redis) => redis.flushDb()); // Base 15, solo para pruebas
+  await withRedis((redis) => redis.flushDb());
 };
 
 export const stopServices = async () => {

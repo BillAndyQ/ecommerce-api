@@ -1,4 +1,5 @@
 import sql from "mssql";
+import { invalidateCatalog } from "../cache/catalog.cache.js";
 import { withTransaction } from "../db/transaction.js";
 import type { AuthUser } from "../middlewares/auth.middleware.js";
 import { AppError } from "../middlewares/error.middleware.js";
@@ -77,6 +78,7 @@ export const createOrder = async (user: AuthUser, input: CreateOrderInput) => {
     throw isForeignKeyError(err) ? new AppError("El empleado indicado no existe", 400) : err;
   });
 
+  await invalidateCatalog(); // Ha cambiado el stock
   return requireOrder(orderId, scope);
 };
 
@@ -117,5 +119,6 @@ export const cancelOrder = async (user: AuthUser, id: number) => {
   });
   if (!cancelled) throw await notPending(id, scope);
 
+  await invalidateCatalog(); // Ha cambiado el stock
   return requireOrder(id, scope);
 };
