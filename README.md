@@ -4,10 +4,10 @@ Backend de una empresa de comercio
 
 Requisitos: Node.js 22.12 o posterior, Docker, Python 3 y el "ODBC Driver 18 for SQL Server".
 
-1. Copiar `.env.example` como `.env` y elegir una contraseña en `DB_PASSWORD`.
+1. Copiar `.env.example` como `.env` y elegir dos contraseñas: `DB_PASSWORD` (usuario de la API) y `DB_ADMIN_PASSWORD` (administrador).
 2. Iniciar SQL Server y Redis: `docker compose up -d`
 3. Cargar los datos de Northwind (una sola vez): `pip install -r requirements.txt` y `python load_sql_db.py`. **Atención:** el script borra la base `Northwind` si ya existe y la crea de nuevo.
-4. Instalar dependencias y crear las tablas propias: `npm install` y `npm run db:migrate`
+4. Instalar dependencias y crear las tablas propias y el usuario de la API: `npm install` y `npm run db:migrate`
 5. Iniciar la API: `npm run dev`
 
 La API queda en `http://localhost:3000`; por ejemplo, `GET /api/v1/products`. La documentación y el inicio de sesión están en `http://localhost:3000/docs`. Para iniciar sesión hay que configurar Auth0: ver [AUTH0.md](AUTH0.md). El esquema de la base está en [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md). El alcance y el stack, en [REQUERIMIENTOS.md](REQUERIMIENTOS.md), y el avance, en [PLAN.md](PLAN.md).

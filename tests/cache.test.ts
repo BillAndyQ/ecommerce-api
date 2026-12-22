@@ -6,7 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../src/app.js";
 import { connectRedis, disconnectRedis, withRedis } from "../src/db/redis.js";
-import { getDbPool } from "../src/db/sqlserver.js";
+import { getAdminPool } from "./helpers/admin.js";
 import { ProductsRepository } from "../src/products/product.repository.js";
 import productsRouter from "../src/products/product.routes.js";
 
@@ -116,7 +116,7 @@ describe("se actualiza al momento", () => {
 it("vende según el stock real, no según la caché", async () => {
   const productId = await createProduct(5);
   await get(`/products/${productId}`);
-  await (await getDbPool()).request().query(`UPDATE Products SET UnitsInStock = 0 WHERE ProductID = ${productId}`);
+  await (await getAdminPool()).request().query(`UPDATE Products SET UnitsInStock = 0 WHERE ProductID = ${productId}`);
   expect((await as("suyama").post("/orders", orderBody({ productId, quantity: 1 }))).status).toBe(409);
 });
 

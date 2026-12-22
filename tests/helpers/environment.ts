@@ -9,6 +9,9 @@ const ISSUER = `https://${DOMAIN}/`;
 const ROLE_CLAIM = "https://northwind-api/role";
 
 process.env.DB_DATABASE = "Northwind_Test";
+// Con los mismos permisos que la API real; lo crea globalSetup con una contraseña al azar
+process.env.DB_USER = "northwind_test_api";
+process.env.DB_PASSWORD = process.env.TEST_DB_PASSWORD;
 const redisUrl = new URL(process.env.REDIS_URL || "redis://localhost:6379");
 redisUrl.pathname = "/15"; // Separada de la base 0, que usa la aplicación
 process.env.REDIS_URL = redisUrl.href;

@@ -2,7 +2,7 @@ import "./helpers/environment.js";
 import { startServices, stopServices } from "./helpers/services.js";
 import { as, countOrders, createProduct, getStock, orderBody, resetOrders } from "./helpers/orders.js";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { getDbPool } from "../src/db/sqlserver.js";
+import { getAdminPool } from "./helpers/admin.js";
 
 beforeAll(startServices);
 beforeEach(resetOrders);
@@ -80,7 +80,7 @@ describe("crear un pedido", () => {
   it("conserva el precio de la venta aunque el producto cambie después", async () => {
     const productId = await createProduct(10, 10);
     const { id } = (await as("suyama").post("/orders", orderBody({ productId, quantity: 1 }))).body.data;
-    await (await getDbPool()).request().query(`UPDATE Products SET UnitPrice = 99 WHERE ProductID = ${productId}`);
+    await (await getAdminPool()).request().query(`UPDATE Products SET UnitPrice = 99 WHERE ProductID = ${productId}`);
     expect((await as("suyama").get(`/orders/${id}`)).body.data.total).toBe(10);
   });
 

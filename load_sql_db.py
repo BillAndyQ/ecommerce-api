@@ -27,8 +27,8 @@ def required_env(name):
 
 SERVER = f"{os.getenv('DB_SERVER', 'localhost')},{os.getenv('DB_PORT', '1433')}"
 DATABASE = required_env("DB_DATABASE")
-USERNAME = required_env("DB_USER")
-PASSWORD = required_env("DB_PASSWORD")
+USERNAME = os.getenv("DB_ADMIN_USER", "sa")
+PASSWORD = required_env("DB_ADMIN_PASSWORD")
 
 DRIVER = "ODBC Driver 18 for SQL Server"
 

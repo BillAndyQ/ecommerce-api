@@ -1,4 +1,5 @@
 import "./environment.js";
+import { closeAdminPool, getAdminPool } from "./admin.js";
 import { connectRedis, disconnectRedis, withRedis } from "../../src/db/redis.js";
 import { closeDbPool, getDbPool } from "../../src/db/sqlserver.js";
 
@@ -13,11 +14,12 @@ export const startServices = async () => {
 
 // Deja vacías las tablas y claves propias; los datos de Northwind no se tocan
 export const resetUsers = async () => {
-  await (await getDbPool()).request().query("DELETE FROM AppUsers");
+  await (await getAdminPool()).request().query("DELETE FROM AppUsers");
   await withRedis((redis) => redis.flushDb());
 };
 
 export const stopServices = async () => {
   disconnectRedis();
   await closeDbPool();
+  await closeAdminPool();
 };

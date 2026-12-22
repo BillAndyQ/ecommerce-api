@@ -105,7 +105,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 |---|---|---|
 | RNF-01 | Todas las consultas SQL son parametrizadas | ✅ |
 | RNF-02 | Ningún secreto en el repositorio | ✅ |
-| RNF-03 | La aplicación usa un usuario de base de datos con permisos mínimos, no `sa` | ⬜ |
+| RNF-03 | La aplicación usa un usuario de base de datos con permisos mínimos, no `sa` | ✅ |
 | RNF-04 | Los cambios de esquema se guardan como scripts SQL numerados | ✅ |
 | RNF-05 | Todos los errores usan el mismo formato JSON (`error` y, si procede, `details`) y no exponen detalles internos | ✅ |
 | RNF-06 | Pruebas automáticas de cada regla de la sección 5, sobre una base separada | ⬜ |

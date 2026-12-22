@@ -3,7 +3,7 @@ import { resetUsers } from "./services.js";
 import sql from "mssql";
 import request from "supertest";
 import app from "../../src/app.js";
-import { getDbPool } from "../../src/db/sqlserver.js";
+import { getAdminPool } from "./admin.js";
 
 // Empleados de Northwind: 2 (Fuller) dirige a todos; 5 (Buchanan) a 6, 7 y 9
 export const USERS = {
@@ -21,7 +21,7 @@ const tokens = new Map<UserName, string>();
 // Devuelve la base a los datos originales de Northwind y vincula a los usuarios
 export const resetOrders = async () => {
   await resetUsers();
-  const pool = await getDbPool();
+  const pool = await getAdminPool();
   await pool.request().batch(`
     DELETE FROM [Order Details] WHERE OrderID > 11077;
     DELETE FROM Orders WHERE OrderID > 11077;
@@ -51,7 +51,7 @@ export const as = (name: UserName) => {
 };
 
 export const createProduct = async (stock: number, price = 10, discontinued = false): Promise<number> => {
-  const result = await (await getDbPool()).request()
+  const result = await (await getAdminPool()).request()
     .input("stock", sql.SmallInt, stock)
     .input("price", sql.Money, price)
     .input("discontinued", sql.Bit, discontinued)
@@ -64,14 +64,14 @@ export const createProduct = async (stock: number, price = 10, discontinued = fa
 };
 
 export const getStock = async (productId: number): Promise<number> => {
-  const result = await (await getDbPool()).request()
+  const result = await (await getAdminPool()).request()
     .input("id", sql.Int, productId)
     .query("SELECT UnitsInStock FROM Products WHERE ProductID = @id");
   return result.recordset[0].UnitsInStock;
 };
 
 export const countOrders = async (): Promise<number> => {
-  const result = await (await getDbPool()).request().query("SELECT COUNT(*) AS n FROM Orders");
+  const result = await (await getAdminPool()).request().query("SELECT COUNT(*) AS n FROM Orders");
   return result.recordset[0].n;
 };
 

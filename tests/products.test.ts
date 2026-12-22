@@ -3,7 +3,7 @@ import { startServices, stopServices } from "./helpers/services.js";
 import request from "supertest";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import app from "../src/app.js";
-import { getDbPool } from "../src/db/sqlserver.js";
+import { getAdminPool } from "./helpers/admin.js";
 
 const NAME = "ZZ producto de prueba";
 const as = (role: string) => ["Authorization", `Bearer ${createToken({ role })}`] as const;
@@ -11,7 +11,7 @@ const as = (role: string) => ["Authorization", `Bearer ${createToken({ role })}`
 beforeAll(startServices);
 
 afterAll(async () => {
-  await (await getDbPool()).request().query(`DELETE FROM Products WHERE ProductName = '${NAME}'`);
+  await (await getAdminPool()).request().query(`DELETE FROM Products WHERE ProductName = '${NAME}'`);
   await stopServices();
 });
 

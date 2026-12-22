@@ -4,10 +4,10 @@ import { as, resetOrders } from "./helpers/orders.js";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import app from "../src/app.js";
-import { getDbPool } from "../src/db/sqlserver.js";
+import { getAdminPool } from "./helpers/admin.js";
 
 const count = async (where: string): Promise<number> =>
-  (await (await getDbPool()).request().query(`SELECT COUNT(*) AS n FROM Orders WHERE ${where}`)).recordset[0].n;
+  (await (await getAdminPool()).request().query(`SELECT COUNT(*) AS n FROM Orders WHERE ${where}`)).recordset[0].n;
 
 beforeAll(async () => {
   await startServices();
@@ -31,7 +31,7 @@ describe("qué pedidos ve cada uno", () => {
   });
 
   it("un pedido ajeno responde 404, igual que uno inexistente", async () => {
-    const [{ OrderID }] = (await (await getDbPool()).request().query("SELECT TOP 1 OrderID FROM Orders WHERE EmployeeID = 1")).recordset;
+    const [{ OrderID }] = (await (await getAdminPool()).request().query("SELECT TOP 1 OrderID FROM Orders WHERE EmployeeID = 1")).recordset;
     expect((await as("davolio").get(`/orders/${OrderID}`)).status).toBe(200);
     const foreign = await as("suyama").get(`/orders/${OrderID}`);
     const missing = await as("suyama").get("/orders/999999");
@@ -70,7 +70,7 @@ describe("filtros", () => {
 });
 
 it("los totales coinciden con los que calcula Northwind", async () => {
-  const { recordset } = await (await getDbPool()).request().query("SELECT OrderID, Subtotal FROM [Order Subtotals]");
+  const { recordset } = await (await getAdminPool()).request().query("SELECT OrderID, Subtotal FROM [Order Subtotals]");
   const expected = new Map(recordset.map((row) => [row.OrderID, row.Subtotal]));
 
   for (const page of [1, 5, 9]) {

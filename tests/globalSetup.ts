@@ -1,24 +1,19 @@
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sql from "mssql";
 import { createClient } from "redis";
+import { ensureApiUser } from "../src/db/apiUser.js";
+import { createSqlConfig, getAdminCredentials } from "../src/db/config.js";
 import { runMigrations } from "../src/db/migrations.js";
 
 export const TEST_DATABASE = "Northwind_Test";
 
 const connect = (database: string) =>
   new sql.ConnectionPool({
-    server: process.env.DB_SERVER ?? "localhost",
-    port: Number(process.env.DB_PORT) || 1433,
-    user: process.env.DB_USER ?? "",
-    password: process.env.DB_PASSWORD ?? "",
-    database,
+    ...createSqlConfig(getAdminCredentials(), database),
     requestTimeout: 60_000,
     pool: { min: 1, max: 1 }, // Los SET del script deben valer para todos los bloques
-    options: {
-      encrypt: process.env.DB_ENCRYPT !== "false",
-      trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE === "true",
-    },
   }).connect();
 
 // northwind.sql empieza borrando y creando la base "Northwind".
@@ -92,6 +87,12 @@ export default async function setup() {
   const pool = await connect(TEST_DATABASE);
   try {
     await runMigrations(pool);
+    // Lo heredan los procesos que ejecutan las pruebas (ver helpers/environment.ts)
+    process.env.TEST_DB_PASSWORD = `Aa1-${randomBytes(24).toString("hex")}`;
+    await ensureApiUser(pool, {
+      user: "northwind_test_api",
+      password: process.env.TEST_DB_PASSWORD,
+    });
   } finally {
     await pool.close();
   }
