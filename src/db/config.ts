@@ -17,7 +17,7 @@ export const getApiCredentials = (): Credentials => ({
   password: required("DB_PASSWORD"),
 });
 
-// Solo para preparar la base (npm run db:migrate) y las pruebas; la API no lo usa
+// Solo para preparar la base (npm run db:setup) y las pruebas; la API no lo usa
 export const getAdminCredentials = (): Credentials => ({
   user: process.env.DB_ADMIN_USER || "sa",
   password: required("DB_ADMIN_PASSWORD"),

@@ -10,7 +10,10 @@
     "dev": "tsx src/server.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "tsx src/db/migrate.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "services": "docker compose up -d --wait sqlserver redis",
+    "db:setup": "tsx src/db/setup.ts",
     "check": "npm run typecheck && npm test"
   },
   "dependencies": {

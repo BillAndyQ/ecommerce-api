@@ -62,6 +62,13 @@ it("al superar el límite, avisa de cuándo reintentar; /health no cuenta", asyn
   expect((await request(app).get("/api/v1/health")).status).toBe(200);
 });
 
+it("no se puede esquivar inventando la IP en X-Forwarded-For", async () => {
+  await hit(app);
+  const [key] = (await withRedis((redis) => redis.keys("rate:ip:*"))) as string[];
+  await setCount(key!, 300);
+  expect((await hit(app).set("X-Forwarded-For", "203.0.113.7")).status).toBe(429);
+});
+
 it("el límite caduca, no bloquea para siempre", async () => {
   await hit(app);
   const [key] = (await withRedis((redis) => redis.keys("rate:ip:*"))) as string[];

@@ -1,0 +1,9 @@
+# Solo entra lo necesario: así ningún secreto acaba en la imagen
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!northwind.sql
+!src
+!db

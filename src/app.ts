@@ -21,9 +21,9 @@ import usersRouter from "./users/user.routes.js";
 const app = express();
 
 app.disable("x-powered-by");
-if (process.env.NODE_ENV === "production") {
-  app.set("trust proxy", 1); // Necesario detrás de Nginx/Cloudflare para rate limit por IP real
-}
+// Cuántos proxies (Nginx, Cloudflare...) hay delante, para conocer la IP real del cliente.
+// Con 0 se ignora X-Forwarded-For: cualquiera podría inventarla y saltarse el límite por IP
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
 
 // 1. Seguridad, CORS, logs y rate limit global
 app.use(helmetMiddleware);
