@@ -26,6 +26,8 @@ Las pruebas usan una base aparte, `Northwind_Test`, que se crea sola la primera 
 
 - **Acceso:** iniciar y cerrar sesión con Auth0, permisos por rol y revocación de accesos.
 - **Catálogo:** consultar, crear, editar y borrar productos; buscar por nombre; filtrar por categoría, proveedor, precio, descatalogados y stock bajo; ordenar y paginar.
+- **Pedidos:** crear descontando el stock en una transacción, consultar según el rol, enviar y cancelar devolviendo el stock.
+- **Clientes y transportistas:** consulta y búsqueda.
 
 Ejemplo, bebidas de hasta 20, de más cara a más barata:
 

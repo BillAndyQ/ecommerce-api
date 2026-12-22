@@ -35,3 +35,7 @@ export const shipOrder = async (req: Request, res: Response) => {
   const order = await orderService.shipOrder(req.user!, getId(req), shipperId);
   res.json({ data: toOrderResponse(order) });
 };
+
+export const cancelOrder = async (req: Request, res: Response) => {
+  res.json({ data: toOrderResponse(await orderService.cancelOrder(req.user!, getId(req))) });
+};

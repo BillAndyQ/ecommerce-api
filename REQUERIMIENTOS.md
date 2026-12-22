@@ -69,7 +69,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RF-10 | Listar pedidos con paginación y filtros por cliente, estado y fechas | ✅ |
 | RF-11 | Consultar un pedido con sus líneas y totales | ✅ |
 | RF-12 | Marcar un pedido como enviado, indicando el transportista | ✅ |
-| RF-13 | Cancelar un pedido no enviado y devolver su stock | ⬜ |
+| RF-13 | Cancelar un pedido no enviado y devolver su stock | ✅ |
 
 ### Datos de apoyo
 
@@ -134,7 +134,7 @@ Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
 | POST | `/orders` | `create:orders` | ✅ |
 | GET | `/orders`, `/orders/:id` | `read:orders` | ✅ |
 | POST | `/orders/:id/ship` | `update:orders` | ✅ |
-| POST | `/orders/:id/cancel` | `update:orders` | ⬜ |
+| POST | `/orders/:id/cancel` | `update:orders` | ✅ |
 | PUT | `/admin/users/:id/employee` | `manage:users` | ✅ |
 | POST | `/admin/users/:id/revoke` | `manage:users` | ✅ |
 
@@ -166,10 +166,10 @@ Las vistas y procedimientos de ventas originales no conocen `CancelledAt`: conta
 
 El orden de trabajo, por fases y módulos, está en [PLAN.md](PLAN.md).
 
-## 11. Decisiones por confirmar
+## 11. Decisiones
 
-| Decisión | Propuesta |
+| Decisión | Respuesta |
 |---|---|
-| ¿Se pueden cancelar pedidos? | Sí, con la columna `CancelledAt`. Sin cancelación, el corte 3.5 desaparece |
-| ¿Cuándo se descuenta el stock? | Al crear el pedido, no al enviarlo: evita vender lo que no hay |
-| ¿Qué hacemos con `/admin/metrics`? | Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |
+| ¿Se pueden cancelar pedidos? | **Confirmado.** Sí, si no se han enviado, con la columna `CancelledAt` |
+| ¿Cuándo se descuenta el stock? | **Confirmado.** Al crear el pedido, no al enviarlo: evita vender lo que no hay |
+| ¿Qué hacemos con `/admin/metrics`? | **Por confirmar.** Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |

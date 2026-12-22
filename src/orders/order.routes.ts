@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth, requirePermission } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { createOrder, getOrder, listOrders, shipOrder } from "./order.controller.js";
+import { cancelOrder, createOrder, getOrder, listOrders, shipOrder } from "./order.controller.js";
 import {
   createOrderSchema,
   listOrdersQuerySchema,
@@ -39,6 +39,13 @@ router.post(
   requirePermission("update:orders"),
   validate({ params: orderIdParamSchema, body: shipOrderSchema }),
   shipOrder
+);
+
+router.post(
+  "/:id/cancel",
+  requirePermission("update:orders"),
+  validate({ params: orderIdParamSchema }),
+  cancelOrder
 );
 
 export default router;

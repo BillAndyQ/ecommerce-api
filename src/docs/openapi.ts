@@ -323,6 +323,20 @@ export const openApiDocument = {
         },
       },
     },
+    "/orders/{id}/cancel": {
+      post: {
+        tags: ["Pedidos"],
+        summary: "Cancelar un pedido pendiente y devolver su stock",
+        security: secured,
+        parameters: [orderId],
+        responses: {
+          200: response("Pedido cancelado", order),
+          ...authErrors,
+          404: error("No existe, o tu rol no permite verlo"),
+          409: error("El pedido ya se ha enviado o ya estaba cancelado"),
+        },
+      },
+    },
     "/products/{id}": {
       get: {
         tags: ["Productos"],

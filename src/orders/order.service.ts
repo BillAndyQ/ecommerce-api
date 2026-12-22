@@ -99,3 +99,23 @@ export const shipOrder = async (user: AuthUser, id: number, shipperId: number) =
 
   return requireOrder(id, scope);
 };
+
+export const cancelOrder = async (user: AuthUser, id: number) => {
+  const scope = await getOrderScope(user);
+  await requireOrder(id, scope);
+
+  const cancelled = await withTransaction(async (tx) => {
+    // Primero el estado: si dos peticiones llegan a la vez, solo una lo cambia
+    // y solo esa devuelve el stock
+    if (!(await ordersRepository.markCancelled(tx, id))) return false;
+
+    // Por orden de producto, igual que al crear, para evitar interbloqueos
+    for (const line of await ordersRepository.findQuantities(tx, id)) {
+      await ordersRepository.returnStock(tx, line.ProductID, line.Quantity);
+    }
+    return true;
+  });
+  if (!cancelled) throw await notPending(id, scope);
+
+  return requireOrder(id, scope);
+};

@@ -169,6 +169,44 @@ export class OrdersRepository {
     return result.rowsAffected[0] === 1;
   }
 
+  // Solo cancela un pedido pendiente. Devuelve false si ya no lo estaba.
+  async markCancelled(tx: sql.Transaction, id: number): Promise<boolean> {
+    const result = await new sql.Request(tx)
+      .input("id", sql.Int, id)
+      .query(`
+        UPDATE Orders
+        SET CancelledAt = GETUTCDATE()
+        WHERE OrderID = @id AND ShippedDate IS NULL AND CancelledAt IS NULL
+      `);
+    return result.rowsAffected[0] === 1;
+  }
+
+  async findQuantities(
+    tx: sql.Transaction,
+    orderId: number
+  ): Promise<{ ProductID: number; Quantity: number }[]> {
+    const result = await new sql.Request(tx)
+      .input("orderId", sql.Int, orderId)
+      .query<{ ProductID: number; Quantity: number }>(`
+        SELECT ProductID, Quantity
+        FROM [Order Details]
+        WHERE OrderID = @orderId
+        ORDER BY ProductID
+      `);
+    return result.recordset;
+  }
+
+  async returnStock(tx: sql.Transaction, productId: number, quantity: number): Promise<void> {
+    await new sql.Request(tx)
+      .input("productId", sql.Int, productId)
+      .input("quantity", sql.Int, quantity)
+      .query(`
+        UPDATE Products
+        SET UnitsInStock = ISNULL(UnitsInStock, 0) + @quantity
+        WHERE ProductID = @productId
+      `);
+  }
+
   // Resta el stock solo si alcanza. Comprobar y restar es una única sentencia: entre
   // ambas cosas no puede colarse otro pedido. Devuelve el precio, o null si no se pudo.
   async takeStock(tx: sql.Transaction, productId: number, quantity: number): Promise<number | null> {
