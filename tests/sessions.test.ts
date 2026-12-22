@@ -59,7 +59,10 @@ describe("cerrar sesión", () => {
   it("no guarda el token y su marca caduca", async () => {
     const token = createToken({ expiresIn: 300 });
     await logout(token);
-    const [key] = await withRedis((redis) => redis.keys("*"));
+    const keys = (await withRedis((redis) => redis.keys("*"))) as string[];
+    expect(keys.some((name) => name.includes(token))).toBe(false);
+    const [key, ...others] = keys.filter((name) => name.startsWith("revoked:"));
+    expect(others).toEqual([]);
     expect(key).toMatch(/^revoked:token:[0-9a-f]{64}$/);
     const ttl = await withRedis((redis) => redis.ttl(key!));
     expect(ttl).toBeGreaterThanOrEqual(300);
