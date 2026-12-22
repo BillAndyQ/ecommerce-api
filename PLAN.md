@@ -47,7 +47,7 @@ Qué se construye está en [REQUERIMIENTOS.md](REQUERIMIENTOS.md); aquí, en qu�
 | 3.1 | Consultar clientes y transportistas | RF-18, RF-19 | S | ✅ |
 | 3.2 | Crear un pedido descontando stock, en una transacción | RF-08, RF-09 | L | ✅ |
 | 3.3 | Consultar un pedido y listar los que permite cada rol | RF-10, RF-11 | M | ✅ |
-| 3.4 | Marcar un pedido como enviado | RF-12 | S | ⬜ |
+| 3.4 | Marcar un pedido como enviado | RF-12 | S | ✅ |
 | 3.5 | Cancelar un pedido y devolver el stock | RF-13 | M | ⬜ |
 
 **Se demuestra:** transacciones, concurrencia, reglas de negocio, consultas jerárquicas (equipo de cada manager).

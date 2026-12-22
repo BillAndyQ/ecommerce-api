@@ -1,8 +1,13 @@
 import { Router } from "express";
 import { requireAuth, requirePermission } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { createOrder, getOrder, listOrders } from "./order.controller.js";
-import { createOrderSchema, listOrdersQuerySchema, orderIdParamSchema } from "./order.schema.js";
+import { createOrder, getOrder, listOrders, shipOrder } from "./order.controller.js";
+import {
+  createOrderSchema,
+  listOrdersQuerySchema,
+  orderIdParamSchema,
+  shipOrderSchema,
+} from "./order.schema.js";
 
 const router = Router();
 
@@ -27,6 +32,13 @@ router.post(
   requirePermission("create:orders"),
   validate({ body: createOrderSchema }),
   createOrder
+);
+
+router.post(
+  "/:id/ship",
+  requirePermission("update:orders"),
+  validate({ params: orderIdParamSchema, body: shipOrderSchema }),
+  shipOrder
 );
 
 export default router;

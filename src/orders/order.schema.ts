@@ -42,6 +42,8 @@ export const createOrderSchema = z.strictObject({
     }),
 });
 
+export const shipOrderSchema = z.strictObject({ shipperId: idSchema });
+
 export const ORDER_STATUSES = ["pending", "shipped", "cancelled"] as const;
 
 export const listOrdersQuerySchema = z
@@ -59,4 +61,5 @@ export const listOrdersQuerySchema = z
   });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+export type ShipOrderInput = z.infer<typeof shipOrderSchema>;
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;

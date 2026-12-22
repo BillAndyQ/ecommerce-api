@@ -79,3 +79,23 @@ export const createOrder = async (user: AuthUser, input: CreateOrderInput) => {
 
   return requireOrder(orderId, scope);
 };
+
+const notPending = async (id: number, scope: OrderScope) => {
+  const { order } = await requireOrder(id, scope);
+  return new AppError(
+    order.Status === "cancelled" ? "El pedido está cancelado" : "El pedido ya se ha enviado",
+    409
+  );
+};
+
+export const shipOrder = async (user: AuthUser, id: number, shipperId: number) => {
+  const scope = await getOrderScope(user);
+  await requireOrder(id, scope);
+
+  const shipped = await ordersRepository.markShipped(id, shipperId).catch((err: unknown) => {
+    throw isForeignKeyError(err) ? new AppError("El transportista indicado no existe", 400) : err;
+  });
+  if (!shipped) throw await notPending(id, scope);
+
+  return requireOrder(id, scope);
+};

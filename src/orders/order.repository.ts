@@ -155,6 +155,20 @@ export class OrdersRepository {
     return orders[0] ? { order: orders[0], lines } : null;
   }
 
+  // Solo cambia un pedido pendiente. Devuelve false si ya no lo estaba.
+  async markShipped(id: number, shipperId: number): Promise<boolean> {
+    const pool = await getDbPool();
+    const result = await pool.request()
+      .input("id", sql.Int, id)
+      .input("shipperId", sql.Int, shipperId)
+      .query(`
+        UPDATE Orders
+        SET ShippedDate = GETUTCDATE(), ShipVia = @shipperId
+        WHERE OrderID = @id AND ShippedDate IS NULL AND CancelledAt IS NULL
+      `);
+    return result.rowsAffected[0] === 1;
+  }
+
   // Resta el stock solo si alcanza. Comprobar y restar es una única sentencia: entre
   // ambas cosas no puede colarse otro pedido. Devuelve el precio, o null si no se pudo.
   async takeStock(tx: sql.Transaction, productId: number, quantity: number): Promise<number | null> {

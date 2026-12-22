@@ -68,7 +68,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RF-09 | Descontar el stock al crear el pedido, en la misma transacción | ✅ |
 | RF-10 | Listar pedidos con paginación y filtros por cliente, estado y fechas | ✅ |
 | RF-11 | Consultar un pedido con sus líneas y totales | ✅ |
-| RF-12 | Marcar un pedido como enviado, indicando el transportista | ⬜ |
+| RF-12 | Marcar un pedido como enviado, indicando el transportista | ✅ |
 | RF-13 | Cancelar un pedido no enviado y devolver su stock | ⬜ |
 
 ### Datos de apoyo
@@ -133,7 +133,7 @@ Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
 | GET | `/shippers` | `read:orders` | ✅ |
 | POST | `/orders` | `create:orders` | ✅ |
 | GET | `/orders`, `/orders/:id` | `read:orders` | ✅ |
-| POST | `/orders/:id/ship` | `update:orders` | ⬜ |
+| POST | `/orders/:id/ship` | `update:orders` | ✅ |
 | POST | `/orders/:id/cancel` | `update:orders` | ⬜ |
 | PUT | `/admin/users/:id/employee` | `manage:users` | ✅ |
 | POST | `/admin/users/:id/revoke` | `manage:users` | ✅ |

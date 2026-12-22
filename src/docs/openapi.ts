@@ -300,6 +300,29 @@ export const openApiDocument = {
         },
       },
     },
+    "/orders/{id}/ship": {
+      post: {
+        tags: ["Pedidos"],
+        summary: "Marcar un pedido pendiente como enviado",
+        security: secured,
+        parameters: [orderId],
+        requestBody: {
+          required: true,
+          ...json({
+            type: "object",
+            required: ["shipperId"],
+            properties: { shipperId: { type: "integer", example: 1 } },
+          }),
+        },
+        responses: {
+          200: response("Pedido enviado", order),
+          400: error("Datos inválidos o transportista inexistente"),
+          ...authErrors,
+          404: error("No existe, o tu rol no permite verlo"),
+          409: error("El pedido ya se ha enviado o está cancelado"),
+        },
+      },
+    },
     "/products/{id}": {
       get: {
         tags: ["Productos"],
