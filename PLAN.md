@@ -69,7 +69,7 @@ Redis ya está en el proyecto desde la fase 1; aquí se aprovecha para más cosa
 |---|---|---|---|---|
 | 5.1 | Usuario de base de datos con permisos mínimos, en lugar de `sa` | RNF-03 | S | ✅ |
 | 5.2 | API, SQL Server y Redis con `docker compose up` | RNF-08 | M | ✅ |
-| 5.3 | GitHub Actions: tipos y pruebas en cada cambio | RNF-06 | M | ⬜ |
+| 5.3 | GitHub Actions: tipos y pruebas en cada cambio | RNF-06 | M | ✅ |
 | 5.4 | README final: diagrama, decisiones y cómo probarlo | RNF-09 | S | ⬜ |
 
 **Se demuestra:** seguridad, contenedores, integración continua y comunicación técnica.

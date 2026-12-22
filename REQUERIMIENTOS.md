@@ -108,7 +108,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RNF-03 | La aplicación usa un usuario de base de datos con permisos mínimos, no `sa` | ✅ |
 | RNF-04 | Los cambios de esquema se guardan como scripts SQL numerados | ✅ |
 | RNF-05 | Todos los errores usan el mismo formato JSON (`error` y, si procede, `details`) y no exponen detalles internos | ✅ |
-| RNF-06 | Pruebas automáticas de cada regla de la sección 5, sobre una base separada | ⬜ |
+| RNF-06 | Pruebas automáticas de cada regla de la sección 5, sobre una base separada | ✅ |
 | RNF-07 | Catálogo en caché y límite de peticiones compartido entre copias: 300 por IP, 100 por usuario y 20 pedidos nuevos por usuario cada 15 minutos. Si Redis no responde, la API se bloquea (503), salvo `/health` | ✅ |
 | RNF-08 | API, SQL Server y Redis se levantan con `docker compose up` | ✅ |
 | RNF-09 | La API está documentada con OpenAPI | ✅ |

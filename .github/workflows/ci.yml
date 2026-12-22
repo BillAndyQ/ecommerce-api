@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # Contraseñas al azar en cada ejecución: no hace falta ningún secreto en GitHub
+      - name: Crear .env
+        run: |
+          sed -e "s/^DB_PASSWORD=$/DB_PASSWORD=Aa1-$(openssl rand -hex 16)/" \
+              -e "s/^DB_ADMIN_PASSWORD=$/DB_ADMIN_PASSWORD=Aa1-$(openssl rand -hex 16)/" \
+              .env.example > .env
+
+      - name: Iniciar SQL Server y Redis
+        run: npm run services
+      - name: Tipos y pruebas
+        run: npm run check
+
+      - name: Arrancar todo con Docker
+        run: docker compose up -d --build --wait
+      - name: Comprobar que la API responde con datos
+        run: |
+          curl -fsS http://localhost:3000/api/v1/health
+          curl -fsS "http://localhost:3000/api/v1/products?limit=1" | grep '"total":77'
+
+      - name: Registros, si algo falla
+        if: failure()
+        run: docker compose logs --tail 100
