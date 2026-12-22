@@ -31,6 +31,15 @@ export const errorHandler = (
     return;
   }
 
+  // Errores del cliente detectados por Express, como un JSON mal escrito
+  const status = err instanceof Error && "status" in err ? Number(err.status) : 500;
+  if (status >= 400 && status < 500) {
+    res.status(status).json({
+      error: status === 413 ? "La petición es demasiado grande" : "Petición mal formada",
+    });
+    return;
+  }
+
   console.error(err);
   res.status(500).json({ error: "Error interno del servidor" });
 };

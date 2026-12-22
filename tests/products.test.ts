@@ -16,19 +16,19 @@ afterAll(async () => {
 });
 
 it("el catálogo es público", async () => {
-  const res = await request(app).get("/products?limit=5&search=cha");
+  const res = await request(app).get("/api/v1/products?limit=5&search=cha");
   expect(res.status).toBe(200);
   expect(res.body.data[0].name).toBe("Chai");
 });
 
 it("aplica los permisos de cada rol", async () => {
   const body = { name: NAME, price: 10, stock: 7 };
-  expect((await request(app).post("/products").send(body)).status).toBe(401);
-  expect((await request(app).post("/products").set(...as("sales")).send(body)).status).toBe(403);
+  expect((await request(app).post("/api/v1/products").send(body)).status).toBe(401);
+  expect((await request(app).post("/api/v1/products").set(...as("sales")).send(body)).status).toBe(403);
 
-  const created = await request(app).post("/products").set(...as("manager")).send(body);
+  const created = await request(app).post("/api/v1/products").set(...as("manager")).send(body);
   expect(created.status).toBe(201);
-  const url = `/products/${created.body.data.id}`;
+  const url = `/api/v1/products/${created.body.data.id}`;
 
   const updated = await request(app).patch(url).set(...as("manager")).send({ price: 20 });
   expect(updated.body.data).toMatchObject({ price: 20, stock: 7 });
@@ -38,5 +38,5 @@ it("aplica los permisos de cada rol", async () => {
 });
 
 it("no borra un producto con ventas", async () => {
-  expect((await request(app).delete("/products/1").set(...as("admin"))).status).toBe(409);
+  expect((await request(app).delete("/api/v1/products/1").set(...as("admin"))).status).toBe(409);
 });

@@ -7,12 +7,12 @@ import { connectRedis, disconnectRedis, withRedis } from "../src/db/redis.js";
 
 const HOUR = 3600;
 
-const me = (token: string) => request(app).get("/api/me").set("Authorization", `Bearer ${token}`);
+const me = (token: string) => request(app).get("/api/v1/me").set("Authorization", `Bearer ${token}`);
 const logout = (token: string) =>
-  request(app).post("/api/logout").set("Authorization", `Bearer ${token}`);
+  request(app).post("/api/v1/logout").set("Authorization", `Bearer ${token}`);
 const revoke = (userId: string, role = "admin") =>
   request(app)
-    .post(`/api/admin/users/${encodeURIComponent(userId)}/revoke`)
+    .post(`/api/v1/admin/users/${encodeURIComponent(userId)}/revoke`)
     .set("Authorization", `Bearer ${createToken({ sub: "auth0|jefa", role })}`);
 
 beforeAll(startServices);
@@ -39,7 +39,7 @@ describe("cerrar sesión", () => {
     const token = createToken({ role: "admin" });
     await logout(token);
     const res = await request(app)
-      .post("/products")
+      .post("/api/v1/products")
       .set("Authorization", `Bearer ${token}`)
       .send({ name: "ZZ no debe crearse", price: 1 });
     expect(res.status).toBe(401);
@@ -53,7 +53,7 @@ describe("cerrar sesión", () => {
   });
 
   it("necesita una sesión", async () => {
-    expect((await request(app).post("/api/logout")).status).toBe(401);
+    expect((await request(app).post("/api/v1/logout")).status).toBe(401);
   });
 
   it("no guarda el token y su marca caduca", async () => {
@@ -117,6 +117,6 @@ describe("si Redis no está disponible", () => {
   });
 
   it("el catálogo sigue funcionando", async () => {
-    expect((await request(app).get("/products?limit=1")).status).toBe(200);
+    expect((await request(app).get("/api/v1/products?limit=1")).status).toBe(200);
   });
 });

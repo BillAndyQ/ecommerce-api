@@ -36,24 +36,22 @@ app.use(globalRateLimiter);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 
-// 3. Rutas públicas
-app.get("/api/health", (_req, res) => {
+// 3. Rutas
+const api = express.Router();
+
+api.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
-
-app.use("/products", productsRouter);
-app.use("/docs", docsRouter); // Documentación e inicio de sesión
-
-
-// 4. Rutas privadas (autenticadas)
-app.use("/api", usersRouter);
-
-// 5. Rutas privadas con permiso
-app.get("/api/admin/metrics", requireAuth, requirePermission("read:metrics"), (_req, res) => {
+api.use("/products", productsRouter);
+api.use(usersRouter);
+api.get("/admin/metrics", requireAuth, requirePermission("read:metrics"), (_req, res) => {
   res.json({ metrics: {} });
 });
 
-// 6. 404 y manejo global de errores (siempre al final)
+app.use("/api/v1", api);
+app.use("/docs", docsRouter); // Documentación e inicio de sesión
+
+// 4. 404 y manejo global de errores (siempre al final)
 app.use(notFoundHandler);
 app.use(errorHandler);
 

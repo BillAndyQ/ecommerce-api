@@ -24,9 +24,9 @@ const product = { type: "object", properties: { data: ref("Product") } };
 
 const secured = [{ auth0: [] }, { token: [] }];
 const authErrors = {
-  401: { description: "Sin sesión válida" },
+  401: error("Sin sesión válida"),
   403: error("Sin permiso para esta acción"),
-  503: error("No se puede comprobar la sesión: Redis no responde"),
+  503: error("No se puede comprobar la sesión: Redis o Auth0 no responden"),
 };
 
 export const openApiDocument = {
@@ -37,10 +37,10 @@ export const openApiDocument = {
     description:
       "Pulsa **Authorize** para iniciar sesión con Auth0. El catálogo es público; el resto depende del rol.",
   },
-  servers: [{ url: "/" }],
+  servers: [{ url: "/api/v1" }],
   tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }],
   paths: {
-    "/api/me": {
+    "/me": {
       get: {
         tags: ["Sesión"],
         summary: "Usuario identificado: rol, permisos y empleado",
@@ -55,7 +55,7 @@ export const openApiDocument = {
         },
       },
     },
-    "/api/logout": {
+    "/logout": {
       post: {
         tags: ["Sesión"],
         summary: "Cerrar la sesión: el token actual deja de valer",
@@ -77,7 +77,7 @@ export const openApiDocument = {
         },
       },
     },
-    "/api/admin/users/{id}/revoke": {
+    "/admin/users/{id}/revoke": {
       post: {
         tags: ["Usuarios"],
         summary: "Anular todos los tokens de un usuario (admin)",
@@ -94,7 +94,7 @@ export const openApiDocument = {
         },
       },
     },
-    "/api/admin/users/{id}/employee": {
+    "/admin/users/{id}/employee": {
       put: {
         tags: ["Usuarios"],
         summary: "Vincular un usuario de Auth0 con un empleado (admin)",

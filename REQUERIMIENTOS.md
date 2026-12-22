@@ -107,7 +107,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RNF-02 | Ningún secreto en el repositorio | ✅ |
 | RNF-03 | La aplicación usa un usuario de base de datos con permisos mínimos, no `sa` | ⬜ |
 | RNF-04 | Los cambios de esquema se guardan como scripts SQL numerados | ✅ |
-| RNF-05 | Todos los errores usan el mismo formato JSON y no exponen detalles internos | 🟡 Los 401 por token no válido incluyen el texto técnico de la librería |
+| RNF-05 | Todos los errores usan el mismo formato JSON (`error` y, si procede, `details`) y no exponen detalles internos | ✅ |
 | RNF-06 | Pruebas automáticas de cada regla de la sección 5, sobre una base separada | ⬜ |
 | RNF-07 | Si Redis no responde, las rutas privadas se rechazan (503) y el catálogo sigue funcionando | ✅ |
 | RNF-08 | API, SQL Server y Redis se levantan con `docker compose up` | ⬜ |
@@ -115,25 +115,27 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 
 ## 7. Endpoints
 
+Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
+
 | Método | Ruta | Acceso | Estado |
 |---|---|---|---|
-| GET | `/api/health` | Público | ✅ |
+| GET | `/health` | Público | ✅ |
 | GET | `/docs` | Público | ✅ |
 | GET | `/products`, `/products/:id` | Público | ✅ |
 | POST | `/products` | `create:products` | ✅ |
 | PATCH | `/products/:id` | `update:products` | ✅ |
 | DELETE | `/products/:id` | `delete:products` | ✅ |
-| GET | `/api/me` | Con sesión | ✅ |
-| POST | `/api/logout` | Con sesión | ✅ |
-| GET | `/api/admin/metrics` | `read:metrics` | 🟡 Devuelve datos vacíos |
+| GET | `/me` | Con sesión | ✅ |
+| POST | `/logout` | Con sesión | ✅ |
+| GET | `/admin/metrics` | `read:metrics` | 🟡 Devuelve datos vacíos |
 | GET | `/categories`, `/suppliers` | Público | ⬜ |
 | GET | `/customers`, `/shippers` | Con sesión | ⬜ |
 | POST | `/orders` | `create:orders` | ⬜ |
 | GET | `/orders`, `/orders/:id` | `read:orders` | ⬜ |
 | POST | `/orders/:id/ship` | `update:orders` | ⬜ |
 | POST | `/orders/:id/cancel` | `update:orders` | ⬜ |
-| PUT | `/api/admin/users/:id/employee` | `manage:users` | ✅ |
-| POST | `/api/admin/users/:id/revoke` | `manage:users` | ✅ |
+| PUT | `/admin/users/:id/employee` | `manage:users` | ✅ |
+| POST | `/admin/users/:id/revoke` | `manage:users` | ✅ |
 
 Códigos: 400 datos inválidos · 401 sin sesión válida · 403 sin permiso · 404 no existe o no es visible para el usuario · 409 conflicto (sin stock, ya enviado, con ventas) · 429 demasiadas peticiones · 503 servicio no disponible.
 
@@ -169,5 +171,4 @@ El orden de trabajo, por fases y módulos, está en [PLAN.md](PLAN.md).
 |---|---|
 | ¿Se pueden cancelar pedidos? | Sí, con la columna `CancelledAt`. Sin cancelación, el corte 3.5 desaparece |
 | ¿Cuándo se descuenta el stock? | Al crear el pedido, no al enviarlo: evita vender lo que no hay |
-| ¿Prefijo único en las rutas? | Sí, `/api/v1` para todas; hoy conviven `/products` y `/api/me` |
-| ¿Qué hacemos con `/api/admin/metrics`? | Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |
+| ¿Qué hacemos con `/admin/metrics`? | Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |

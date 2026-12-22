@@ -5,13 +5,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import app from "../src/app.js";
 
 const me = (token?: string) => {
-  const req = request(app).get("/api/me");
+  const req = request(app).get("/api/v1/me");
   return token ? req.set("Authorization", `Bearer ${token}`) : req;
 };
 
 const link = (userId: string, employeeId: unknown, role = "admin") =>
   request(app)
-    .put(`/api/admin/users/${encodeURIComponent(userId)}/employee`)
+    .put(`/api/v1/admin/users/${encodeURIComponent(userId)}/employee`)
     .set("Authorization", `Bearer ${createToken({ role })}`)
     .send({ employeeId });
 
@@ -34,7 +34,10 @@ describe("sesión", () => {
     ["con el rol alterado", () => tamperRole(createToken({ role: "sales" }), "admin")],
     ["que no es un JWT", () => "abc"],
   ])("rechaza un token %s", async (_name, token) => {
-    expect((await me(token())).status).toBe(401);
+    const res = await me(token());
+    expect(res.status).toBe(401);
+    // Sin detalles técnicos de la librería
+    expect(res.body).toEqual({ error: "Token expirado o no válido" });
   });
 
   it.each([
@@ -61,7 +64,7 @@ describe("empleado del usuario", () => {
     expect((await me(createToken({ role: "sales" }))).body.user.employee).toBeNull();
   });
 
-  it("aparece en /api/me después de vincularlo", async () => {
+  it("aparece en /api/v1/me después de vincularlo", async () => {
     expect((await link("auth0|ana", 5)).status).toBe(200);
     const res = await me(createToken({ sub: "auth0|ana", role: "manager" }));
     expect(res.body.user.employee).toEqual({ id: 5, name: "Steven Buchanan", title: "Sales Manager" });
@@ -107,7 +110,7 @@ describe("documentación", () => {
   });
 
   it("no relaja la seguridad del resto de la API", async () => {
-    const res = await request(app).get("/api/health");
+    const res = await request(app).get("/api/v1/health");
     expect(res.headers["cross-origin-opener-policy"]).toBe("same-origin");
     expect(res.headers["content-security-policy"]).not.toContain("auth0");
   });

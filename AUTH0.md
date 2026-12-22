@@ -76,7 +76,7 @@ El rol se escribe en minúsculas. Si falta o no es uno de los tres, el usuario p
 
 1. Abrir `http://localhost:3000/docs` y pulsar `Authorize`.
 2. En `auth0`, dejar `client_secret` vacío y pulsar `Authorize`: se abre el login de Auth0.
-3. Ejecutar `GET /api/me`. Devuelve el usuario tal como lo ve la API:
+3. Ejecutar `GET /api/v1/me`. Devuelve el usuario tal como lo ve la API:
 
 ```json
 {
@@ -93,7 +93,7 @@ Swagger usa el flujo *Authorization Code con PKCE*: recibe un código de un solo
 
 ### Vincular el usuario con un empleado
 
-`employee` es `null` hasta que un `admin` ejecuta `PUT /api/admin/users/{id}/employee` con el `sub` del usuario y el número de empleado (1 a 9 en Northwind). El vínculo se guarda en la tabla `AppUsers`.
+`employee` es `null` hasta que un `admin` ejecuta `PUT /api/v1/admin/users/{id}/employee` con el `sub` del usuario y el número de empleado (1 a 9 en Northwind). El vínculo se guarda en la tabla `AppUsers`.
 
 ## Cerrar sesión
 
@@ -101,13 +101,13 @@ Hay tres sitios donde existe la sesión, y cada uno se cierra aparte:
 
 | Dónde | Cómo se cierra |
 |---|---|
-| En la API: el token | `POST /api/logout`: ese token deja de valer al instante |
+| En la API: el token | `POST /api/v1/logout`: ese token deja de valer al instante |
 | En Auth0: recuerda al usuario en el navegador | Abrir el `logoutUrl` que devuelve la petición anterior |
 | En Swagger: guarda el token en la página | `Authorize > Logout`. Por sí solo **no** anula el token |
 
 ## Retirar el acceso a un usuario
 
-`POST /api/admin/users/{id}/revoke` (solo `admin`) anula todos los tokens que tenga el usuario. Según lo que se busque:
+`POST /api/v1/admin/users/{id}/revoke` (solo `admin`) anula todos los tokens que tenga el usuario. Según lo que se busque:
 
 | Objetivo | Pasos |
 |---|---|
@@ -127,7 +127,7 @@ Las revocaciones se guardan en Redis: la huella SHA-256 del token al cerrar sesi
 | "Service not found" | Que exista la API con el Identifier `https://northwind-api` |
 | Auth0 muestra "Callback URL mismatch" | Allowed Callback URLs, incluido el puerto |
 | El login termina, pero Swagger no obtiene el token | Allowed Web Origins y que el tipo sea Single Page Application |
-| `GET /api/me` responde 401 | Que el Identifier de la API sea igual a `AUTH0_AUDIENCE` |
+| `GET /api/v1/me` responde 401 | Que el Identifier de la API sea igual a `AUTH0_AUDIENCE` |
 | `role` sale `null` | Que la Action esté desplegada y en el flujo, que el rol esté en `app_metadata` y que la sesión sea posterior al cambio |
 
 ## Respuestas

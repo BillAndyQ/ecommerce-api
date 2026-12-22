@@ -4,6 +4,7 @@ import { withRedis } from "../db/redis.js";
 export interface SessionToken {
   raw: string;
   sub: string;
+  clientId: string | null; // Aplicación que pidió el token
   issuedAt: number;
   expiresAt: number;
 }

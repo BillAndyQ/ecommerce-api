@@ -419,7 +419,7 @@ Los datos están limpios: no hay registros huérfanos en las claves foráneas si
 
 ### Correspondencia con la API de productos
 
-La API (`/products`) lee y escribe en la tabla `Products`. La traducción de nombres está en `src/products/product.mapper.ts`.
+La API (`/api/v1/products`) lee y escribe en la tabla `Products`. La traducción de nombres está en `src/products/product.mapper.ts`.
 
 | Campo de la API | Columna | Límite al escribir |
 |---|---|---|

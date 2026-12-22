@@ -10,7 +10,7 @@ Requisitos: Node.js 22.12 o posterior, Docker, Python 3 y el "ODBC Driver 18 for
 4. Instalar dependencias y crear las tablas propias: `npm install` y `npm run db:migrate`
 5. Iniciar la API: `npm run dev`
 
-La API queda en `http://localhost:3000`; por ejemplo, `GET /products`. La documentación y el inicio de sesión están en `http://localhost:3000/docs`. Para iniciar sesión hay que configurar Auth0: ver [AUTH0.md](AUTH0.md). El esquema de la base está en [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md). El alcance y el stack, en [REQUERIMIENTOS.md](REQUERIMIENTOS.md), y el avance, en [PLAN.md](PLAN.md).
+La API queda en `http://localhost:3000`; por ejemplo, `GET /api/v1/products`. La documentación y el inicio de sesión están en `http://localhost:3000/docs`. Para iniciar sesión hay que configurar Auth0: ver [AUTH0.md](AUTH0.md). El esquema de la base está en [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md). El alcance y el stack, en [REQUERIMIENTOS.md](REQUERIMIENTOS.md), y el avance, en [PLAN.md](PLAN.md).
 
 ### **Pruebas**
 

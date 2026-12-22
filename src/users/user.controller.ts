@@ -25,13 +25,13 @@ export const getMe = async (req: Request, res: Response) => {
 };
 
 export const logout = async (req: Request, res: Response) => {
-  await revocationRepository.revokeToken(req.session!);
+  const session = req.session!;
+  await revocationRepository.revokeToken(session);
 
   // El token ya no vale, pero Auth0 recuerda al usuario en el navegador:
   // el cliente debe abrir esta dirección para cerrar también esa sesión
   const logoutUrl = new URL(`https://${auth0Config.domain}/v2/logout`);
-  const clientId = req.auth0.user?.["azp"]; // Aplicación que pidió el token
-  if (typeof clientId === "string") logoutUrl.searchParams.set("client_id", clientId);
+  if (session.clientId) logoutUrl.searchParams.set("client_id", session.clientId);
 
   res.json({ data: { logoutUrl: logoutUrl.href } });
 };
