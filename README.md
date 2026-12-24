@@ -5,6 +5,7 @@ API REST para el equipo de ventas de una empresa: consultar el catálogo, regist
 ## Qué resuelve
 
 - **Pedidos sin vender de más.** El stock se descuenta en la misma transacción que crea el pedido, también con pedidos simultáneos.
+- **Un doble clic no crea dos pedidos.** Con la cabecera `Idempotency-Key`, repetir la petición devuelve el pedido ya creado.
 - **Cada uno ve lo suyo.** Un vendedor ve sus pedidos; un manager, también los de su equipo; un administrador, todos.
 - **Accesos que se retiran al instante.** Cerrar sesión o revocar a un usuario anula sus tokens aunque no hayan caducado.
 - **Catálogo rápido.** Búsqueda, filtros, orden y paginación en SQL, con caché que se actualiza al cambiar un producto o su stock.
@@ -56,6 +57,7 @@ Cada petición pasa por: límite de peticiones → token y sesión → permiso �
 |---|---|---|
 | Comprobar y restar stock en un solo `UPDATE ... WHERE UnitsInStock >= @quantity` | Entre comprobar y restar no puede colarse otro pedido | La regla vive en el SQL |
 | Descontar los productos siempre en el mismo orden | Dos pedidos no pueden quedarse esperándose el uno al otro | Ordenar las líneas |
+| La clave de idempotencia se guarda en la transacción del pedido, no en Redis | O se guardan los dos o ninguno; si el pedido falla, se puede reintentar con la misma clave | Una fila más por pedido |
 | SQL parametrizado, sin ORM | Control de las consultas y las transacciones | Más código en los repositorios |
 | Auth0 con RS256 | La API verifica tokens sin guardar contraseñas ni claves secretas | Depende de un servicio externo |
 | Permisos en el código, a partir del rol del token | Se revisan y prueban como el resto del código | Cambiarlos exige desplegar |

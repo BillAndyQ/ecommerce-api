@@ -70,6 +70,7 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RF-11 | Consultar un pedido con sus líneas y totales | ✅ |
 | RF-12 | Marcar un pedido como enviado, indicando el transportista | ✅ |
 | RF-13 | Cancelar un pedido no enviado y devolver su stock | ✅ |
+| RF-21 | Repetir una creación (doble clic, reintento) con la misma `Idempotency-Key` no crea otro pedido ni otro producto | ✅ |
 
 ### Datos de apoyo
 
@@ -138,7 +139,7 @@ Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
 | PUT | `/admin/users/:id/employee` | `manage:users` | ✅ |
 | POST | `/admin/users/:id/revoke` | `manage:users` | ✅ |
 
-Códigos: 400 datos inválidos · 401 sin sesión válida · 403 sin permiso · 404 no existe o no es visible para el usuario · 409 conflicto (sin stock, ya enviado, con ventas) · 429 demasiadas peticiones · 503 servicio no disponible.
+Códigos: 400 datos inválidos · 401 sin sesión válida · 403 sin permiso · 404 no existe o no es visible para el usuario · 409 conflicto (sin stock, ya enviado, con ventas) · 422 `Idempotency-Key` ya usada con otros datos · 429 demasiadas peticiones · 503 servicio no disponible.
 
 ## 8. Criterios de aceptación de los pedidos
 
@@ -148,6 +149,7 @@ Códigos: 400 datos inválidos · 401 sin sesión válida · 403 sin permiso · 
 - **Precio histórico:** cambiar el precio de un producto no altera los pedidos anteriores.
 - **Visibilidad:** un usuario `sales` recibe 404 al pedir un pedido de otro empleado.
 - **Cancelación:** cancelar devuelve el stock una sola vez, aunque se repita la petición.
+- **Idempotencia:** ocho envíos iguales y simultáneos con la misma `Idempotency-Key` crean un solo pedido y descuentan el stock una vez.
 - **Revocación:** un token revocado recibe 401 en la siguiente petición.
 
 ## 9. Cambios en la base de datos
@@ -158,6 +160,7 @@ Los scripts están en `db/migrations` y se aplican con `npm run db:setup`.
 |---|---|---|
 | Tabla `AppUsers` (`Auth0UserId` PK, `EmployeeID` FK único) | Saber qué empleado es cada usuario | ✅ |
 | Columna `Orders.CancelledAt datetime2 NULL` | Northwind no tiene forma de indicar una cancelación | ✅ |
+| Tabla `IdempotencyKeys` (usuario, operación y clave) | Reconocer una petición repetida | ✅ |
 | Usuario de base de datos propio para la aplicación | Dejar de usar `sa` | ✅ |
 
 Las vistas y procedimientos de ventas originales no conocen `CancelledAt`: contarían también los pedidos cancelados si se usaran para informes.

@@ -2,7 +2,7 @@
 
 Análisis hecho sobre la base de datos en ejecución (contenedor `sqlserver`), con consultas de solo lectura, el 2026-12-22.
 
-> El análisis describe la base Northwind original. La aplicación añade después `AppUsers` (vínculo entre usuario de Auth0 y empleado), `SchemaMigrations` (control de migraciones) y la columna `Orders.CancelledAt` (pedidos cancelados); ver `db/migrations`.
+> El análisis describe la base Northwind original. La aplicación añade después `AppUsers` (vínculo entre usuario de Auth0 y empleado), `IdempotencyKeys` (peticiones ya atendidas), `SchemaMigrations` (control de migraciones) y la columna `Orders.CancelledAt` (pedidos cancelados); ver `db/migrations`.
 
 ## 1. Resumen
 

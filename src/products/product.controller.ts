@@ -2,6 +2,11 @@ import type { NextFunction, Request, Response } from "express";
 import sql from "mssql";
 import { z } from "zod";
 import { invalidateCatalog, sendCached } from "../cache/catalog.cache.js";
+import {
+  createOnce,
+  getIdempotentRequest,
+  markReplayed,
+} from "../idempotency/idempotency.service.js";
 import { AppError } from "../middlewares/error.middleware.js";
 import { toCreateDTO, toProductResponse, toUpdateDTO } from "./product.mapper.js";
 import { ProductsRepository } from "./product.repository.js";
@@ -66,13 +71,18 @@ export const createProduct = async (
 ) => {
   const input = req.body as z.infer<typeof createProductSchema>;
 
-  try {
-    const product = await productsRepository.create(toCreateDTO(input));
-    await invalidateCatalog();
-    res.status(201).json({ data: toProductResponse(product) });
-  } catch (err) {
+  const created = await createOnce(getIdempotentRequest(req, "create-product"), (tx) =>
+    productsRepository.create(tx, toCreateDTO(input))
+  ).catch((err: unknown) => {
     throw isConstraintError(err) ? invalidReference() : err;
-  }
+  });
+  if (!created.replayed) await invalidateCatalog();
+
+  const product = await productsRepository.findById(created.id);
+  if (!product) throw new AppError("El producto ya no existe", 404);
+
+  markReplayed(res, created);
+  res.status(201).json({ data: toProductResponse(product) });
 };
 
 export const updateProduct = async (

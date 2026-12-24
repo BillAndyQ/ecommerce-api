@@ -112,10 +112,8 @@ export class ProductsRepository {
     return result.recordset[0] ?? null;
   }
 
-  async create(data: CreateProductDTO): Promise<Product> {
-    const pool = await getDbPool();
-
-    const result = await pool.request()
+  async create(tx: sql.Transaction, data: CreateProductDTO): Promise<number> {
+    const result = await new sql.Request(tx)
       .input("ProductName", sql.NVarChar(40), data.ProductName)
       .input("SupplierID", sql.Int, data.SupplierID ?? null)
       .input("CategoryID", sql.Int, data.CategoryID ?? null)
@@ -131,7 +129,7 @@ export class ProductsRepository {
           UnitPrice, UnitsInStock, UnitsOnOrder, ReorderLevel,
           Discontinued
         )
-        OUTPUT INSERTED.*
+        OUTPUT INSERTED.ProductID
         VALUES (
           @ProductName, @SupplierID, @CategoryID, @QuantityPerUnit,
           @UnitPrice, @UnitsInStock, @UnitsOnOrder, @ReorderLevel,
@@ -139,7 +137,7 @@ export class ProductsRepository {
         )
       `);
 
-    return result.recordset[0];
+    return result.recordset[0].ProductID;
   }
 
   async update(id: number, data: Partial<CreateProductDTO>): Promise<Product | null> {

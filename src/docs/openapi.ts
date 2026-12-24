@@ -44,6 +44,15 @@ const orderSummaryProperties = {
   total: { type: "number" },
 };
 
+const idempotencyKey = {
+  name: "Idempotency-Key",
+  in: "header",
+  description:
+    "Opcional. Un identificador único por cada creación. Si la petición se repite con la misma clave, devuelve lo ya creado en lugar de crearlo otra vez.",
+  schema: { type: "string", minLength: 8, maxLength: 64 },
+};
+const keyReused = error("Esa Idempotency-Key ya se usó con otros datos");
+
 const pageParameters = [
   { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
   { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
@@ -195,11 +204,13 @@ export const openApiDocument = {
         tags: ["Productos"],
         summary: "Crear un producto (manager, admin)",
         security: secured,
+        parameters: [idempotencyKey],
         requestBody: { required: true, ...json(ref("CreateProduct")) },
         responses: {
           201: response("Producto creado", product),
           400: error("Datos inválidos"),
           ...authErrors,
+          422: keyReused,
         },
       },
     },
@@ -283,12 +294,14 @@ export const openApiDocument = {
         summary: "Crear un pedido y descontar el stock",
         description: "El precio lo pone la API. Si falta stock en una línea, no se guarda nada.",
         security: secured,
+        parameters: [idempotencyKey],
         requestBody: { required: true, ...json(ref("NewOrder")) },
         responses: {
           201: response("Pedido creado", order),
           400: error("Datos inválidos, o el cliente, el empleado o un producto no existen"),
           ...authErrors,
           409: error("Sin stock suficiente o producto descatalogado"),
+          422: keyReused,
         },
       },
     },

@@ -26,6 +26,7 @@ export const resetOrders = async () => {
     DELETE FROM [Order Details] WHERE OrderID > 11077;
     DELETE FROM Orders WHERE OrderID > 11077;
     DELETE FROM Products WHERE ProductID > 77;
+    DELETE FROM IdempotencyKeys;
   `);
   for (const { sub, employeeId } of Object.values(USERS)) {
     if (employeeId === null) continue;

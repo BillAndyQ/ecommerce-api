@@ -1,6 +1,8 @@
 import sql from "mssql";
 import { invalidateCatalog } from "../cache/catalog.cache.js";
 import { withTransaction } from "../db/transaction.js";
+import type { IdempotentRequest } from "../idempotency/idempotency.repository.js";
+import { createOnce } from "../idempotency/idempotency.service.js";
 import type { AuthUser } from "../middlewares/auth.middleware.js";
 import { AppError } from "../middlewares/error.middleware.js";
 import { getOrderScope, type OrderScope } from "../users/scope.service.js";
@@ -48,7 +50,11 @@ export const listOrders = async (user: AuthUser, query: ListOrdersQuery) =>
 export const getOrder = async (user: AuthUser, id: number) =>
   requireOrder(id, await getOrderScope(user));
 
-export const createOrder = async (user: AuthUser, input: CreateOrderInput) => {
+export const createOrder = async (
+  user: AuthUser,
+  input: CreateOrderInput,
+  idempotentRequest: IdempotentRequest | null
+) => {
   const scope = await getOrderScope(user);
   const employeeId = resolveEmployee(scope, input.employeeId);
 
@@ -56,7 +62,7 @@ export const createOrder = async (user: AuthUser, input: CreateOrderInput) => {
   // quedarse esperándose el uno al otro (interbloqueo)
   const requested = input.lines.toSorted((a, b) => a.productId - b.productId);
 
-  const orderId = await withTransaction(async (tx) => {
+  const created = await createOnce(idempotentRequest, async (tx) => {
     const lines: NewOrderLine[] = [];
     for (const { productId, quantity, discount } of requested) {
       const unitPrice = await ordersRepository.takeStock(tx, productId, quantity);
@@ -78,8 +84,8 @@ export const createOrder = async (user: AuthUser, input: CreateOrderInput) => {
     throw isForeignKeyError(err) ? new AppError("El empleado indicado no existe", 400) : err;
   });
 
-  await invalidateCatalog(); // Ha cambiado el stock
-  return requireOrder(orderId, scope);
+  if (!created.replayed) await invalidateCatalog(); // Ha cambiado el stock
+  return { ...created, order: await requireOrder(created.id, scope) };
 };
 
 const notPending = async (id: number, scope: OrderScope) => {

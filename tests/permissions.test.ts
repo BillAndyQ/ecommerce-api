@@ -22,6 +22,7 @@ it.each([
   "UPDATE [Order Details] SET UnitPrice = 0 WHERE 1 = 0",
   "UPDATE Customers SET Phone = '' WHERE 1 = 0",
   "UPDATE Employees SET ReportsTo = NULL WHERE 1 = 0",
+  "DELETE FROM IdempotencyKeys WHERE 1 = 0",
   "INSERT INTO SchemaMigrations (Name) SELECT 'x' WHERE 1 = 0",
 ])("no puede: %s", async (query) => {
   await expect(run(query)).rejects.toMatchObject({ number: 229 }); // Permiso denegado

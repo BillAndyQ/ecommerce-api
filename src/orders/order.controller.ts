@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import type { z } from "zod";
+import { getIdempotentRequest, markReplayed } from "../idempotency/idempotency.service.js";
 import { toOrderResponse, toOrderSummary } from "./order.mapper.js";
 import type {
   CreateOrderInput,
@@ -26,8 +27,13 @@ export const getOrder = async (req: Request, res: Response) => {
 };
 
 export const createOrder = async (req: Request, res: Response) => {
-  const order = await orderService.createOrder(req.user!, req.body as CreateOrderInput);
-  res.status(201).json({ data: toOrderResponse(order) });
+  const created = await orderService.createOrder(
+    req.user!,
+    req.body as CreateOrderInput,
+    getIdempotentRequest(req, "create-order")
+  );
+  markReplayed(res, created);
+  res.status(201).json({ data: toOrderResponse(created.order) });
 };
 
 export const shipOrder = async (req: Request, res: Response) => {
