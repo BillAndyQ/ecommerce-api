@@ -50,8 +50,8 @@ export interface NewOrderLine {
   discount: number;
 }
 
-// Se calcula en decimal y no en coma flotante: son importes
-const LINE_TOTAL = `CAST(ROUND(
+// Importe de una línea ("d"). Se calcula en decimal y no en coma flotante
+export const LINE_TOTAL = `CAST(ROUND(
   CAST(d.UnitPrice AS decimal(19, 4)) * d.Quantity * (1 - CAST(d.Discount AS decimal(9, 4))), 2
 ) AS decimal(19, 2))`;
 

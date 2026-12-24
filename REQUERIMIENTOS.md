@@ -79,6 +79,12 @@ Stock bajo: `UnitsInStock <= ReorderLevel` en un producto no descatalogado.
 | RF-18 | Consultar y buscar clientes, con un rol asignado | ✅ |
 | RF-19 | Listar categorías, proveedores y transportistas | ✅ |
 
+### Informes
+
+| Id | Requerimiento | Estado |
+|---|---|---|
+| RF-22 | Consultar las ventas por mes, con filtro de fechas | ✅ |
+
 ### Usuarios y accesos
 
 | Id | Requerimiento | Estado |
@@ -128,7 +134,7 @@ Todas las rutas empiezan por `/api/v1`, salvo `/docs`.
 | DELETE | `/products/:id` | `delete:products` | ✅ |
 | GET | `/me` | Con sesión | ✅ |
 | POST | `/logout` | Con sesión | ✅ |
-| GET | `/admin/metrics` | `read:metrics` | 🟡 Devuelve datos vacíos |
+| GET | `/admin/metrics` | `read:metrics` | ✅ |
 | GET | `/categories`, `/suppliers` | Público | ✅ |
 | GET | `/customers` | `read:customers` | ✅ |
 | GET | `/shippers` | `read:orders` | ✅ |
@@ -176,4 +182,4 @@ El orden de trabajo, por fases y módulos, está en [PLAN.md](PLAN.md).
 | ¿Se pueden cancelar pedidos? | **Confirmado.** Sí, si no se han enviado, con la columna `CancelledAt` |
 | ¿Cuándo se descuenta el stock? | **Confirmado.** Al crear el pedido, no al enviarlo: evita vender lo que no hay |
 | ¿Qué pasa con el límite de peticiones si Redis no responde? | **Confirmado.** Se bloquea: la API responde 503 en lugar de dejar pasar peticiones sin límite |
-| ¿Qué hacemos con `/admin/metrics`? | **Por confirmar.** Hoy devuelve datos vacíos: quitarla, o convertirla en un informe de ventas al terminar la fase 3 |
+| ¿Qué hacemos con `/admin/metrics`? | **Confirmado.** Es el informe de ventas por mes: según la fecha del pedido, sin cancelados ni transporte |

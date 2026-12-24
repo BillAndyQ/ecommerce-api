@@ -8,6 +8,7 @@ API REST para el equipo de ventas de una empresa: consultar el catálogo, regist
 - **Un doble clic no crea dos pedidos.** Con la cabecera `Idempotency-Key`, repetir la petición devuelve el pedido ya creado.
 - **Cada uno ve lo suyo.** Un vendedor ve sus pedidos; un manager, también los de su equipo; un administrador, todos.
 - **Accesos que se retiran al instante.** Cerrar sesión o revocar a un usuario anula sus tokens aunque no hayan caducado.
+- **Ventas por mes.** Un informe para el administrador, sin contar los pedidos cancelados.
 - **Catálogo rápido.** Búsqueda, filtros, orden y paginación en SQL, con caché que se actualiza al cambiar un producto o su stock.
 
 ## Puesta en marcha
@@ -45,7 +46,7 @@ Cada petición pasa por: límite de peticiones → token y sesión → permiso �
 
 | Carpeta | Contenido |
 |---|---|
-| `src/orders`, `src/products`, `src/customers`, `src/catalog`, `src/users` | Un módulo por área |
+| `src/orders`, `src/products`, `src/customers`, `src/catalog`, `src/users`, `src/reports` | Un módulo por área |
 | `src/middlewares` | Autenticación, permisos, validación, límites y errores |
 | `src/cache`, `src/db` | Caché, conexiones, transacciones y preparación de la base |
 | `db/migrations` | Cambios de esquema, numerados |

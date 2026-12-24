@@ -1,6 +1,5 @@
 import express from "express";
 import morgan from "morgan";
-import { requireAuth, requirePermission } from "./middlewares/auth.middleware.js";
 import {
   errorHandler,
   notFoundHandler,
@@ -16,6 +15,7 @@ import customersRouter from "./customers/customer.routes.js";
 import docsRouter from "./docs/docs.routes.js";
 import ordersRouter from "./orders/order.routes.js";
 import productsRouter from "./products/product.routes.js";
+import reportsRouter from "./reports/report.routes.js";
 import usersRouter from "./users/user.routes.js";
 
 const app = express();
@@ -50,9 +50,7 @@ api.use(catalogRouter);
 api.use("/customers", customersRouter);
 api.use("/orders", ordersRouter);
 api.use(usersRouter);
-api.get("/admin/metrics", requireAuth, requirePermission("read:metrics"), (_req, res) => {
-  res.json({ metrics: {} });
-});
+api.use(reportsRouter);
 
 app.use("/api/v1", api);
 app.use("/docs", docsRouter); // Documentación e inicio de sesión

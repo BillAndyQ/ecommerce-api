@@ -72,6 +72,7 @@ Redis ya está en el proyecto desde la fase 1; aquí se aprovecha para más cosa
 | 5.3 | GitHub Actions: tipos y pruebas en cada cambio | RNF-06 | M | ✅ |
 | 5.4 | README final: diagrama, decisiones y cómo probarlo | RNF-09 | S | ✅ |
 | 5.5 | Idempotencia al crear pedidos y productos | RF-21 | M | ✅ |
+| 5.6 | Informe de ventas por mes | RF-22 | S | ✅ |
 
 **Se demuestra:** seguridad, contenedores, integración continua y comunicación técnica.
 

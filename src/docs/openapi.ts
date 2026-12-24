@@ -90,7 +90,7 @@ export const openApiDocument = {
       "Pulsa **Authorize** para iniciar sesión con Auth0. El catálogo es público; el resto depende del rol. Límites cada 15 minutos: 300 peticiones por IP, 100 por usuario y 20 pedidos nuevos por usuario.",
   },
   servers: [{ url: "/api/v1" }],
-  tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }, { name: "Clientes" }, { name: "Pedidos" }],
+  tags: [{ name: "Sesión" }, { name: "Usuarios" }, { name: "Productos" }, { name: "Clientes" }, { name: "Pedidos" }, { name: "Informes" }],
   paths: {
     "/me": {
       get: {
@@ -126,6 +126,39 @@ export const openApiDocument = {
           }),
           401: authErrors[401],
           ...publicErrors,
+        },
+      },
+    },
+    "/admin/metrics": {
+      get: {
+        tags: ["Informes"],
+        summary: "Ventas por mes (admin)",
+        description:
+          "Cuenta desde la fecha del pedido, en UTC, y no incluye los cancelados ni el transporte. Un mes sin ventas no aparece.",
+        security: secured,
+        parameters: [
+          { name: "from", in: "query", description: "Desde, incluido", schema: { type: "string", format: "date" } },
+          { name: "to", in: "query", description: "Hasta, incluido", schema: { type: "string", format: "date" } },
+        ],
+        responses: {
+          200: response("Una fila por mes", {
+            type: "object",
+            properties: {
+              data: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    month: { type: "string", example: "1998-01" },
+                    orders: { type: "integer" },
+                    total: { type: "number" },
+                  },
+                },
+              },
+            },
+          }),
+          400: error("Fechas inválidas"),
+          ...authErrors,
         },
       },
     },
