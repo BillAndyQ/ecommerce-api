@@ -1,5 +1,5 @@
-import cors, { type CorsOptions } from "cors";
-import type { RequestHandler } from "express";
+import cors, { type CorsOptionsDelegate } from "cors";
+import type { Request, RequestHandler } from "express";
 import helmet from "helmet";
 
 const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173")
@@ -7,18 +7,24 @@ const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-const corsOptions: CorsOptions = {
-  origin(origin, callback) {
-    // Permite clientes sin Origin (curl, healthchecks, apps nativas)
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-      return;
-    }
+// La página de /docs la sirve la propia API: su origen es el mismo servidor al que llama
+const isSameOrigin = (origin: string, host: string | undefined): boolean =>
+  URL.canParse(origin) && new URL(origin).host === host;
+
+const corsOptions: CorsOptionsDelegate<Request> = (req, callback) => {
+  const origin = req.headers.origin;
+
+  // Permite clientes sin Origin (curl, healthchecks, apps nativas)
+  if (origin && !allowedOrigins.includes(origin) && !isSameOrigin(origin, req.headers.host)) {
     callback(new Error("Origen no permitido por CORS"));
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+    return;
+  }
+  callback(null, {
+    origin: true,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  });
 };
 
 export const helmetMiddleware: RequestHandler = helmet();
