@@ -1,4 +1,6 @@
-# API de comercio Northwind
+# API de e-commerce (Northwind)
+
+[![CI](https://github.com/BillAndyQ/ecommerce-api/actions/workflows/ci.yml/badge.svg)](https://github.com/BillAndyQ/ecommerce-api/actions/workflows/ci.yml)
 
 API REST para el equipo de ventas de una empresa: consultar el catálogo, registrar pedidos y controlar el stock. Node.js, TypeScript y Express sobre SQL Server, con Auth0 para el acceso y Redis para sesiones, caché y límites.
 
