@@ -45,7 +45,7 @@ flowchart LR
     Setup[db-setup] -->|"datos y migraciones, al arrancar"| SQL
 ```
 
-Cada petición pasa por: límite de peticiones → token y sesión → permiso → validación → controlador → servicio → repositorio. La capa de servicio solo existe donde hay reglas de negocio, en los pedidos.
+Cada petición pasa por: límite de peticiones → token y sesión → permiso → validación → controlador → servicio → repositorio. La capa de servicio solo existe donde hay reglas de negocio, en los pedidos; recibe sus dependencias (`order.module.ts` las conecta), así que sus reglas también se prueban sin base de datos.
 
 | Carpeta | Contenido |
 |---|---|
@@ -53,7 +53,7 @@ Cada petición pasa por: límite de peticiones → token y sesión → permiso �
 | `src/middlewares` | Autenticación, permisos, validación, límites y errores |
 | `src/cache`, `src/db` | Caché, conexiones, transacciones y preparación de la base |
 | `db/migrations` | Cambios de esquema, numerados |
-| `tests` | Pruebas de la API completa contra SQL Server y Redis reales |
+| `tests` | Pruebas de la API completa contra SQL Server y Redis reales; en `tests/unit`, reglas de los pedidos con dobles |
 
 ## Decisiones
 
@@ -87,6 +87,8 @@ Antes de subir cambios:
     npm run check
 
 Comprueba los tipos y ejecuta todas las pruebas, incluidas las de concurrencia, permisos y caída de Redis. Usan una base aparte, `Northwind_Test`, y simulan los tokens de Auth0: no tocan los datos reales ni necesitan configurarlo. GitHub Actions hace lo mismo en cada cambio y además arranca el proyecto completo.
+
+Para probar solo las reglas de los pedidos, en un segundo y sin SQL Server ni Redis: `npm run test:unit`.
 
 ## Más información
 
