@@ -48,6 +48,8 @@ export const as = (name: UserName) => {
     get: (path: string) => request(app).get(`/api/v1${path}`).set("Authorization", auth),
     post: (path: string, body?: object) =>
       request(app).post(`/api/v1${path}`).set("Authorization", auth).send(body),
+    patch: (path: string, etag: string, body: object) =>
+      request(app).patch(`/api/v1${path}`).set("Authorization", auth).set("If-Match", etag).send(body),
   };
 };
 

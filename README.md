@@ -8,6 +8,7 @@ API REST para el equipo de ventas de una empresa: consultar el catálogo, regist
 
 - **Pedidos sin vender de más.** El stock se descuenta en la misma transacción que crea el pedido, también con pedidos simultáneos.
 - **Un doble clic no crea dos pedidos.** Con la cabecera `Idempotency-Key`, repetir la petición devuelve el pedido ya creado.
+- **Nadie pisa el cambio de otro.** Editar un producto exige la versión que se leyó (`ETag` e `If-Match`): si mientras tanto se vendió o lo cambió otra persona, la API responde 412.
 - **Cada uno ve lo suyo.** Un vendedor ve sus pedidos; un manager, también los de su equipo; un administrador, todos.
 - **Accesos que se retiran al instante.** Cerrar sesión o revocar a un usuario anula sus tokens aunque no hayan caducado.
 - **Ventas por mes.** Un informe para el administrador, sin contar los pedidos cancelados.
@@ -60,6 +61,7 @@ Cada petición pasa por: límite de peticiones → token y sesión → permiso �
 |---|---|---|
 | Comprobar y restar stock en un solo `UPDATE ... WHERE UnitsInStock >= @quantity` | Entre comprobar y restar no puede colarse otro pedido | La regla vive en el SQL |
 | Descontar los productos siempre en el mismo orden | Dos pedidos no pueden quedarse esperándose el uno al otro | Ordenar las líneas |
+| Concurrencia optimista al editar productos, con `rowversion` | Un manager puede tardar minutos en editar; bloquear el producto impediría venderlo | El cliente debe enviar `If-Match` y volver a leer si recibe un 412 |
 | La clave de idempotencia se guarda en la transacción del pedido, no en Redis | O se guardan los dos o ninguno; si el pedido falla, se puede reintentar con la misma clave | Una fila más por pedido |
 | SQL parametrizado, sin ORM | Control de las consultas y las transacciones | Más código en los repositorios |
 | Auth0 con RS256 | La API verifica tokens sin guardar contraseñas ni claves secretas | Depende de un servicio externo |

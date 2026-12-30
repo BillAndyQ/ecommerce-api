@@ -77,7 +77,8 @@ describe("se actualiza al momento", () => {
     const path = `/api/v1/products/${created.body.data.id}`;
     const auth = created.request.getHeader("Authorization") as string;
     expect(await stock(created.body.data.id)).toBe(1);
-    await request(app).patch(path).set("Authorization", auth).send({ stock: 8 });
+    await request(app).patch(path).set("Authorization", auth)
+      .set("If-Match", created.headers.etag!).send({ stock: 8 });
     expect(await stock(created.body.data.id)).toBe(8);
 
     expect((await request(app).delete(path).set("Authorization", auth)).status).toBe(204);

@@ -23,8 +23,8 @@ const corsOptions: CorsOptionsDelegate<Request> = (req, callback) => {
     origin: true,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
-    exposedHeaders: ["Idempotency-Replayed"],
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key", "If-Match"],
+    exposedHeaders: ["ETag", "Idempotency-Replayed"],
   });
 };
 
