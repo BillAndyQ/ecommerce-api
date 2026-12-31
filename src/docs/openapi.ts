@@ -21,8 +21,19 @@ const productProperties = {
   discontinued: { type: "boolean" },
 };
 
+const ifMatch = {
+  name: "If-Match",
+  in: "header",
+  required: true,
+  description: "El ETag que devolvió la API al leer el producto, con sus comillas. También es `version` en el cuerpo.",
+  schema: { type: "string", example: '"00000000000007d1"' },
+};
 const productId = { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } };
 const product = { type: "object", properties: { data: ref("Product") } };
+const productResponse = (description: string) => ({
+  ...response(description, product),
+  headers: { ETag: { description: "Versión del producto, para If-Match al editarlo", schema: { type: "string" } } },
+});
 
 const orderId = { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } };
 const order = { type: "object", properties: { data: ref("Order") } };
@@ -240,7 +251,7 @@ export const openApiDocument = {
         parameters: [idempotencyKey],
         requestBody: { required: true, ...json(ref("CreateProduct")) },
         responses: {
-          201: response("Producto creado", product),
+          201: productResponse("Producto creado"),
           400: error("Datos inválidos"),
           ...authErrors,
           422: keyReused,
@@ -393,19 +404,22 @@ export const openApiDocument = {
         tags: ["Productos"],
         summary: "Consultar un producto",
         parameters: [productId],
-        responses: { ...publicErrors, 200: response("Producto", product), 404: error("No existe") },
+        responses: { ...publicErrors, 200: productResponse("Producto"), 404: error("No existe") },
       },
       patch: {
         tags: ["Productos"],
         summary: "Editar un producto (manager, admin)",
+        description: "Solo guarda si nadie lo cambió, ni lo vendió, desde que lo leíste.",
         security: secured,
-        parameters: [productId],
+        parameters: [productId, ifMatch],
         requestBody: { required: true, ...json(ref("UpdateProduct")) },
         responses: {
-          200: response("Producto actualizado", product),
-          400: error("Datos inválidos"),
+          200: productResponse("Producto actualizado"),
+          400: error("Datos o If-Match inválidos"),
           ...authErrors,
           404: error("No existe"),
+          412: error("El producto cambió después de leerlo: vuelve a consultarlo"),
+          428: error("Falta If-Match"),
         },
       },
       delete: {
@@ -544,7 +558,10 @@ export const openApiDocument = {
         type: "object",
         properties: { id: { type: "integer" }, name: { type: "string" } },
       },
-      Product: { type: "object", properties: { id: { type: "integer" }, ...productProperties } },
+      Product: {
+        type: "object",
+        properties: { id: { type: "integer" }, ...productProperties, version: { type: "string", example: "00000000000007d1" } },
+      },
       CreateProduct: { type: "object", required: ["name", "price"], properties: productProperties },
       UpdateProduct: { type: "object", properties: productProperties },
     },

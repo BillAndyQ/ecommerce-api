@@ -15,7 +15,10 @@ export const toProductResponse = (row: Product) => ({
   unitsOnOrder: row.UnitsOnOrder,
   reorderLevel: row.ReorderLevel,
   discontinued: row.Discontinued,
+  version: row.RowVersion.toString("hex"),
 });
+
+export type ProductResponse = ReturnType<typeof toProductResponse>;
 
 export const toCreateDTO = (
   input: z.infer<typeof createProductSchema>

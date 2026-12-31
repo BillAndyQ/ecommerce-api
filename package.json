@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx src/server.ts",
     "test": "vitest run",
+    "test:unit": "vitest run --project unit",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",

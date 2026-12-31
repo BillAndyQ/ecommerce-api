@@ -2,7 +2,7 @@ import { Router } from "express";
 import { requireAuth, requirePermission } from "../middlewares/auth.middleware.js";
 import { createOrderRateLimiter } from "../middlewares/rateLimit.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { cancelOrder, createOrder, getOrder, listOrders, shipOrder } from "./order.controller.js";
+import { orderController } from "./order.module.js";
 import {
   createOrderSchema,
   listOrdersQuerySchema,
@@ -18,14 +18,14 @@ router.get(
   "/",
   requirePermission("read:orders"),
   validate({ query: listOrdersQuerySchema }),
-  listOrders
+  orderController.listOrders
 );
 
 router.get(
   "/:id",
   requirePermission("read:orders"),
   validate({ params: orderIdParamSchema }),
-  getOrder
+  orderController.getOrder
 );
 
 router.post(
@@ -33,21 +33,21 @@ router.post(
   requirePermission("create:orders"),
   createOrderRateLimiter,
   validate({ body: createOrderSchema }),
-  createOrder
+  orderController.createOrder
 );
 
 router.post(
   "/:id/ship",
   requirePermission("update:orders"),
   validate({ params: orderIdParamSchema, body: shipOrderSchema }),
-  shipOrder
+  orderController.shipOrder
 );
 
 router.post(
   "/:id/cancel",
   requirePermission("update:orders"),
   validate({ params: orderIdParamSchema }),
-  cancelOrder
+  orderController.cancelOrder
 );
 
 export default router;

@@ -8,40 +8,44 @@ import type {
   orderIdParamSchema,
   ShipOrderInput,
 } from "./order.schema.js";
-import * as orderService from "./order.service.js";
+import type { OrderService } from "./order.service.js";
 
 const getId = (req: Request) => (req.params as unknown as z.infer<typeof orderIdParamSchema>).id;
 
-export const listOrders = async (req: Request, res: Response) => {
-  const query = req.query as unknown as ListOrdersQuery;
-  const { rows, total } = await orderService.listOrders(req.user!, query);
+export const createOrderController = (orderService: OrderService) => {
+  const listOrders = async (req: Request, res: Response) => {
+    const query = req.query as unknown as ListOrdersQuery;
+    const { rows, total } = await orderService.listOrders(req.user!, query);
 
-  res.json({
-    data: rows.map(toOrderSummary),
-    pagination: { page: query.page, limit: query.limit, total },
-  });
-};
+    res.json({
+      data: rows.map(toOrderSummary),
+      pagination: { page: query.page, limit: query.limit, total },
+    });
+  };
 
-export const getOrder = async (req: Request, res: Response) => {
-  res.json({ data: toOrderResponse(await orderService.getOrder(req.user!, getId(req))) });
-};
+  const getOrder = async (req: Request, res: Response) => {
+    res.json({ data: toOrderResponse(await orderService.getOrder(req.user!, getId(req))) });
+  };
 
-export const createOrder = async (req: Request, res: Response) => {
-  const created = await orderService.createOrder(
-    req.user!,
-    req.body as CreateOrderInput,
-    getIdempotentRequest(req, "create-order")
-  );
-  markReplayed(res, created);
-  res.status(201).json({ data: toOrderResponse(created.order) });
-};
+  const createOrder = async (req: Request, res: Response) => {
+    const created = await orderService.createOrder(
+      req.user!,
+      req.body as CreateOrderInput,
+      getIdempotentRequest(req, "create-order")
+    );
+    markReplayed(res, created);
+    res.status(201).json({ data: toOrderResponse(created.order) });
+  };
 
-export const shipOrder = async (req: Request, res: Response) => {
-  const { shipperId } = req.body as ShipOrderInput;
-  const order = await orderService.shipOrder(req.user!, getId(req), shipperId);
-  res.json({ data: toOrderResponse(order) });
-};
+  const shipOrder = async (req: Request, res: Response) => {
+    const { shipperId } = req.body as ShipOrderInput;
+    const order = await orderService.shipOrder(req.user!, getId(req), shipperId);
+    res.json({ data: toOrderResponse(order) });
+  };
 
-export const cancelOrder = async (req: Request, res: Response) => {
-  res.json({ data: toOrderResponse(await orderService.cancelOrder(req.user!, getId(req))) });
+  const cancelOrder = async (req: Request, res: Response) => {
+    res.json({ data: toOrderResponse(await orderService.cancelOrder(req.user!, getId(req))) });
+  };
+
+  return { listOrders, getOrder, createOrder, shipOrder, cancelOrder };
 };

@@ -14,6 +14,7 @@ export interface Product {
   UnitsOnOrder: number | null;
   ReorderLevel: number | null;
   Discontinued: boolean;
+  RowVersion: Buffer; // SQL Server la cambia sola en cada UPDATE de la fila
 }
 
 export interface CreateProductDTO {
@@ -140,7 +141,14 @@ export class ProductsRepository {
     return result.recordset[0].ProductID;
   }
 
-  async update(id: number, data: Partial<CreateProductDTO>): Promise<Product | null> {
+  // Solo guarda si el producto sigue en la versión que leyó el cliente. Comprobar y guardar
+  // es una única sentencia: entre ambas cosas no puede colarse un pedido.
+  // Devuelve null si el producto cambió o no existe.
+  async update(
+    id: number,
+    data: Partial<CreateProductDTO>,
+    version: Buffer
+  ): Promise<Product | null> {
     const fields = {
       ProductName: sql.NVarChar(40),
       SupplierID: sql.Int,
@@ -154,7 +162,9 @@ export class ProductsRepository {
     };
     const pool = await getDbPool();
 
-    const request = pool.request().input("id", sql.Int, id);
+    const request = pool.request()
+      .input("id", sql.Int, id)
+      .input("version", sql.VarBinary(8), version);
     const updates: string[] = [];
 
     for (const [key, value] of Object.entries(data)) {
@@ -165,14 +175,15 @@ export class ProductsRepository {
     }
 
     if (updates.length === 0) {
-      return this.findById(id);
+      const product = await this.findById(id);
+      return product?.RowVersion.equals(version) ? product : null;
     }
 
     const result = await request.query(`
       UPDATE Products
       SET ${updates.join(", ")}
       OUTPUT INSERTED.*
-      WHERE ProductID = @id
+      WHERE ProductID = @id AND RowVersion = @version
     `);
 
     return result.recordset[0] ?? null;

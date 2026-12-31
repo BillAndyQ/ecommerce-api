@@ -30,7 +30,8 @@ it("aplica los permisos de cada rol", async () => {
   expect(created.status).toBe(201);
   const url = `/api/v1/products/${created.body.data.id}`;
 
-  const updated = await request(app).patch(url).set(...as("manager")).send({ price: 20 });
+  const updated = await request(app).patch(url).set(...as("manager"))
+    .set("If-Match", created.headers.etag!).send({ price: 20 });
   expect(updated.body.data).toMatchObject({ price: 20, stock: 7 });
 
   expect((await request(app).delete(url).set(...as("manager"))).status).toBe(403);

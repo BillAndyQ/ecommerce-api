@@ -20,18 +20,23 @@ const readCache = async (name: string) => {
 // Responde con lo guardado en caché o, si no está, con lo que devuelva `load`.
 // La versión se lee antes de consultar SQL Server: si el catálogo cambia mientras
 // tanto, el resultado queda guardado en una versión que ya nadie leerá.
-export const sendCached = async (
+// `getETag` calcula la cabecera ETag a partir de la respuesta, venga o no de la caché.
+export const sendCached = async <T extends object>(
   res: Response,
   name: string,
-  load: () => Promise<object>
+  load: () => Promise<T>,
+  getETag?: (body: T) => string
 ): Promise<void> => {
   const cached = await readCache(name);
   if (cached?.value) {
+    if (getETag) res.set("ETag", getETag(JSON.parse(cached.value) as T));
     res.set("X-Cache", "HIT").type("json").send(cached.value);
     return;
   }
 
-  const body = JSON.stringify(await load());
+  const data = await load();
+  const body = JSON.stringify(data);
+  if (getETag) res.set("ETag", getETag(data));
   if (cached) {
     await withRedis((redis) =>
       redis.set(cached.key, body, { expiration: { type: "EX", value: TTL_SECONDS } })

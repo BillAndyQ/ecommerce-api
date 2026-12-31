@@ -2,7 +2,7 @@
 
 Análisis hecho sobre la base de datos en ejecución (contenedor `sqlserver`), con consultas de solo lectura, el 2026-12-22.
 
-> El análisis describe la base Northwind original. La aplicación añade después `AppUsers` (vínculo entre usuario de Auth0 y empleado), `IdempotencyKeys` (peticiones ya atendidas), `SchemaMigrations` (control de migraciones) y la columna `Orders.CancelledAt` (pedidos cancelados); ver `db/migrations`.
+> El análisis describe la base Northwind original. La aplicación añade después `AppUsers` (vínculo entre usuario de Auth0 y empleado), `IdempotencyKeys` (peticiones ya atendidas), `SchemaMigrations` (control de migraciones) y las columnas `Orders.CancelledAt` (pedidos cancelados) y `Products.RowVersion` (versión del producto); ver `db/migrations`.
 
 ## 1. Resumen
 
@@ -433,6 +433,7 @@ La API (`/api/v1/products`) lee y escribe en la tabla `Products`. La traducción
 | `unitsOnOrder` | `UnitsOnOrder` | 0 a 32 767 |
 | `reorderLevel` | `ReorderLevel` | 0 a 32 767 |
 | `discontinued` | `Discontinued` | `true` o `false` |
+| `version` | `RowVersion` | La genera la base; se envía en `If-Match` |
 
 Borrar un producto con ventas devuelve 409, porque la clave foránea lo impide. Hoy es el caso de los 77 productos; para retirarlos, usar `discontinued: true`.
 
